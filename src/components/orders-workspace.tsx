@@ -1,6 +1,7 @@
 "use client";
 
-import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import type { FormEvent } from "react";
 import type { NewOrder, Order, OrderStatus } from "@/lib/orders";
 import { validateNewOrder } from "@/lib/orders";
 import { createBrowserOrderRepository } from "@/lib/local-order-repository";
