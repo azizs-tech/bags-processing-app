@@ -1,4 +1,4 @@
-# BagFlow
+# AureaBagsFlow
 
 A personal dashboard for tracking bag orders, delivery progress, returns, purchase costs, selling prices, and profit. The initial interface uses English and Russian rubles (RUB), with light and dark appearance options.
 
