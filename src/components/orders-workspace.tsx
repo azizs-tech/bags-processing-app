@@ -116,7 +116,7 @@ export function OrdersWorkspace({ ownerId, supabase, onOrdersChange }: { ownerId
 
     const purchasePriceKopecks = moneyToKopecks(form.purchasePrice);
     const sellingPriceKopecks = moneyToKopecks(form.sellingPrice);
-    const commissionKopecks = moneyToKopecks(form.commission);
+    const commissionKopecks = form.commission.trim() === "" ? 0 : moneyToKopecks(form.commission);
     const newOrder: NewOrder = {
       ownerId,
       platform: form.platform.trim(),
@@ -309,7 +309,7 @@ export function OrdersWorkspace({ ownerId, supabase, onOrdersChange }: { ownerId
                 <label>Quantity<input required type="number" min="1" step="1" value={form.quantity} onChange={(e) => setForm({...form, quantity:e.target.value})} /></label>
                 <label>Purchase price (RUB)<input required inputMode="decimal" value={form.purchasePrice} onChange={(e) => setForm({...form, purchasePrice:e.target.value})} placeholder="0.00" /></label>
                 <label>Selling price (RUB)<input required inputMode="decimal" value={form.sellingPrice} onChange={(e) => setForm({...form, sellingPrice:e.target.value})} placeholder="0.00" /></label>
-                <label>Commission per bag (RUB)<input required inputMode="decimal" value={form.commission} onChange={(e) => setForm({...form, commission:e.target.value})} placeholder="0.00" /></label>
+                <label>Commission per bag (RUB)<input inputMode="decimal" value={form.commission} onChange={(e) => setForm({...form, commission:e.target.value})} placeholder="0.00" /></label>
                 <label>Status<input value={(editing?.status ?? "pending").replace("_", " ")} disabled /></label>
                 <label className="form-wide">Notes (optional)<textarea rows={3} maxLength={2000} value={form.notes} onChange={(e) => setForm({...form, notes:e.target.value})} placeholder="Additional details…" /></label>
               </div>
