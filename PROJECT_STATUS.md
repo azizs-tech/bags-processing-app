@@ -2,17 +2,18 @@
 
 **Project:** BagFlow — personal bag-order management  
 **Preferences:** English · RUB · light and dark themes  
-**Branch:** `feat/T-01-project-foundation`
+**Main:** T-01 merged in PR #1
 
 ## Working
-- Repository workflow and project documentation are being bootstrapped.
-- Initial responsive dashboard shell and exact-money helper are part of T-01.
+- Responsive dashboard shell with light/dark theme preference.
+- Exact kopeck-based financial helper and starter tests.
+- T-02 branch adds an owner-scoped PostgreSQL order schema, typed order model, validation, and local migration tests.
 
 ## In flight
-- **T-01:** project foundation, CI/container configuration, dashboard shell, and starter tests.
+- **T-02:** database schema and typed order data access; local-only migration verification.
 
 ## Not started
-- Order persistence and CRUD, delivery statuses, returns, real financial summaries, authentication, and multi-user access.
+- Order UI and CRUD, return workflow, live dashboard summaries, profile, and authentication.
 
 ## Owner decisions needed
-- No external credentials or hosted services are needed for T-01. Approval is required before hosted database migrations, deployment, paid services, or production infrastructure changes.
+- No hosted database has been connected. Approval is required before applying migrations to any hosted database, deploying, adding paid services, or changing production infrastructure.
