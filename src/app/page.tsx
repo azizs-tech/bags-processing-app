@@ -1,5 +1,5 @@
-import { DashboardShell } from "@/components/dashboard-shell";
+import { AuthGate } from "@/components/auth-gate";
 
 export default function Home() {
-  return <DashboardShell />;
+  return <AuthGate />;
 }
