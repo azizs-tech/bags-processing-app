@@ -114,7 +114,7 @@ export function DashboardShell({ userId, userEmail, supabase, onSignOut }: { use
               aria-label={`Switch to ${theme === "light" ? "dark" : "light"} theme`}>
               <span aria-hidden="true">{theme === "light" ? "☾" : "☀"}</span>
             </button>
-            <button className="avatar top-avatar profile-avatar-button" type="button" onClick={openSettings} aria-label="Open profile settings">{avatarLetter}</button>\n            <button className="sign-out-button" type="button" onClick={onSignOut}>Sign out</button>\n            <button className="sign-out-button" type="button" onClick={onSignOut}>Sign out</button>
+            <button className="avatar top-avatar profile-avatar-button" type="button" onClick={openSettings} aria-label="Open profile settings">{avatarLetter}</button>\n            <button className="sign-out-button" type="button" onClick={onSignOut}>Sign out</button>
           </div>
         </header>
 
