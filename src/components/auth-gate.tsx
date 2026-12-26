@@ -66,7 +66,7 @@ export function AuthGate() {
       <div className="auth-brand"><span className="brand-mark">B</span> bagflow</div>
       <h1>Connect your workspace</h1>
       <p>BagFlow is deployed, but Supabase is not configured yet. Add the Project URL and publishable key to your Render environment variables, then redeploy.</p>
-      <p className="auth-help">Required names: <code>NEXT_PUBLIC_SUPABASE_URL</code> and <code>NEXT_PUBLIC_SUPABASE_ANON_KEY</code>.</p>
+      <p className="auth-help">Required names: <code>NEXT_PUBLIC_SUPABASE_URL</code> and <code>NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY</code>.</p>
     </section></main>;
   }
 
