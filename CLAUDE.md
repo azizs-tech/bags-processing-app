@@ -1,0 +1,1 @@
+Read `AGENT.md` before doing anything. Then read `improvement.md` and `PROJECT_STATUS.md`. Follow the hard rules. One task per branch and PR, use Conventional Commits, and require green CI before merge.
