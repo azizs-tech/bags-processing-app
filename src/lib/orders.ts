@@ -52,8 +52,12 @@ export function validateNewOrder(order: NewOrder): string[] {
     }
   }
 
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(order.orderDate) ||
-      Number.isNaN(Date.parse(`${order.orderDate}T00:00:00Z`))) {
+  const parsedDate = new Date(`${order.orderDate}T00:00:00Z`);
+  if (
+    !/^\d{4}-\d{2}-\d{2}$/.test(order.orderDate) ||
+    Number.isNaN(parsedDate.getTime()) ||
+    parsedDate.toISOString().slice(0, 10) !== order.orderDate
+  ) {
     errors.push("Order date must be a valid YYYY-MM-DD date.");
   }
 
