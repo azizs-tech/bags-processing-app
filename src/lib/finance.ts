@@ -3,12 +3,14 @@ export type MoneySummaryInput = {
   returnedQuantity: number;
   purchasePriceKopecks: number;
   sellingPriceKopecks: number;
+  commissionKopecks: number;
 };
 
 export type MoneySummary = {
   retainedQuantity: number;
   purchaseCostKopecks: number;
   expectedRevenueKopecks: number;
+  commissionCostKopecks: number;
   expectedProfitKopecks: number;
 };
 
@@ -21,6 +23,7 @@ export function calculateOrderSummary(
     input.returnedQuantity,
     input.purchasePriceKopecks,
     input.sellingPriceKopecks,
+    input.commissionKopecks,
   ];
 
   if (!values.every(Number.isSafeInteger)) {
@@ -32,7 +35,8 @@ export function calculateOrderSummary(
     input.returnedQuantity < 0 ||
     input.returnedQuantity > input.quantity ||
     input.purchasePriceKopecks < 0 ||
-    input.sellingPriceKopecks < 0
+    input.sellingPriceKopecks < 0 ||
+    input.commissionKopecks < 0
   ) {
     throw new Error("Order quantities and prices are outside valid ranges.");
   }
@@ -40,10 +44,12 @@ export function calculateOrderSummary(
   const retainedQuantity = input.quantity - input.returnedQuantity;
   const purchaseCostKopecks = retainedQuantity * input.purchasePriceKopecks;
   const expectedRevenueKopecks = retainedQuantity * input.sellingPriceKopecks;
+  const commissionCostKopecks = retainedQuantity * input.commissionKopecks;
 
   if (
     !Number.isSafeInteger(purchaseCostKopecks) ||
-    !Number.isSafeInteger(expectedRevenueKopecks)
+    !Number.isSafeInteger(expectedRevenueKopecks) ||
+    !Number.isSafeInteger(commissionCostKopecks)
   ) {
     throw new Error("Calculated totals exceed the safe integer range.");
   }
@@ -52,7 +58,8 @@ export function calculateOrderSummary(
     retainedQuantity,
     purchaseCostKopecks,
     expectedRevenueKopecks,
-    expectedProfitKopecks: expectedRevenueKopecks - purchaseCostKopecks,
+    commissionCostKopecks,
+    expectedProfitKopecks: expectedRevenueKopecks - commissionCostKopecks - purchaseCostKopecks,
   };
 }
 
