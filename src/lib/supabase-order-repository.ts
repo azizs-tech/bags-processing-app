@@ -12,6 +12,7 @@ type OrderRow = {
   returned_quantity: number;
   purchase_price_kopecks: number | string;
   selling_price_kopecks: number | string;
+  commission_kopecks: number | string;
   status: OrderStatus;
   notes: string;
   created_at: string;
@@ -38,6 +39,7 @@ export function mapOrderRow(row: OrderRow): Order {
     returnedQuantity: row.returned_quantity,
     purchasePriceKopecks: safeKopecks(row.purchase_price_kopecks),
     sellingPriceKopecks: safeKopecks(row.selling_price_kopecks),
+    commissionKopecks: safeKopecks(row.commission_kopecks),
     status: row.status,
     notes: row.notes,
     createdAt: row.created_at,
@@ -56,6 +58,7 @@ function toDatabase(order: NewOrder | OrderChanges) {
   if ("returnedQuantity" in order && order.returnedQuantity !== undefined) row.returned_quantity = order.returnedQuantity;
   if ("purchasePriceKopecks" in order && order.purchasePriceKopecks !== undefined) row.purchase_price_kopecks = order.purchasePriceKopecks;
   if ("sellingPriceKopecks" in order && order.sellingPriceKopecks !== undefined) row.selling_price_kopecks = order.sellingPriceKopecks;
+  if ("commissionKopecks" in order && order.commissionKopecks !== undefined) row.commission_kopecks = order.commissionKopecks;
   if ("status" in order && order.status !== undefined) row.status = order.status;
   if ("notes" in order && order.notes !== undefined) row.notes = order.notes;
   return row;
