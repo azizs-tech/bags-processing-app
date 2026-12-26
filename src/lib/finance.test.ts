@@ -9,12 +9,20 @@ describe("calculateOrderSummary", () => {
       returnedQuantity: 1,
       purchasePriceKopecks: 125_000,
       sellingPriceKopecks: 180_000,
+      commissionKopecks: 10_000,
     })).toEqual({
       retainedQuantity: 2,
       purchaseCostKopecks: 250_000,
       expectedRevenueKopecks: 360_000,
-      expectedProfitKopecks: 110_000,
+      commissionCostKopecks: 20_000,
+      expectedProfitKopecks: 90_000,
     });
+  });
+
+  it("subtracts commission from revenue before calculating profit", () => {
+    const result = calculateOrderSummary({ quantity: 1, returnedQuantity: 0, purchasePriceKopecks: 430_000, sellingPriceKopecks: 549_000, commissionKopecks: 49_000 });
+    expect(result.expectedRevenueKopecks - result.commissionCostKopecks).toBe(500_000);
+    expect(result.expectedProfitKopecks).toBe(70_000);
   });
 
   it("returns zero revenue and profit when all units are returned", () => {
@@ -23,6 +31,7 @@ describe("calculateOrderSummary", () => {
       returnedQuantity: 2,
       purchasePriceKopecks: 50_000,
       sellingPriceKopecks: 75_000,
+      commissionKopecks: 0,
     }).expectedProfitKopecks).toBe(0);
   });
 
@@ -32,6 +41,7 @@ describe("calculateOrderSummary", () => {
       returnedQuantity: 2,
       purchasePriceKopecks: 1,
       sellingPriceKopecks: 2,
+      commissionKopecks: 0,
     })).toThrow("outside valid ranges");
   });
 
@@ -41,6 +51,7 @@ describe("calculateOrderSummary", () => {
       returnedQuantity: 0,
       purchasePriceKopecks: 100,
       sellingPriceKopecks: 150,
+      commissionKopecks: 0,
     })).toThrow("safe integers");
   });
 });
@@ -56,6 +67,7 @@ const makeOrder = (overrides: Partial<Order> = {}): Order => ({
   returnedQuantity: 0,
   purchasePriceKopecks: 10_000,
   sellingPriceKopecks: 15_000,
+  commissionKopecks: 0,
   status: "pending",
   notes: "",
   createdAt: "2026-12-26T10:00:00.000Z",
