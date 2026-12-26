@@ -12,13 +12,13 @@ BagFlow is a personal bag-order operations dashboard. It helps the owner track o
 | Order CRUD MVP (browser-local) | 🟡 | `src/components/orders-workspace.tsx`, `src/lib/local-order-repository.ts` |
 | Returns and status workflow | 🟢 | `src/lib/orders.ts`, `src/components/orders-workspace.tsx` |
 | Financial reporting | 🟡 | `src/lib/finance.ts` |
-| Authentication / multi-user | ❌ | Planned |
+| Authentication / multi-user | 🟡 | `src/components/auth-gate.tsx`, `src/lib/supabase-order-repository.ts` |
 | CI and container setup | 🟡 | `.github/workflows/ci.yml`, `Dockerfile` |
 
 ## 3. Architecture
 - **Web:** Next.js App Router + React + TypeScript. Chosen because this is a responsive dashboard and a single TypeScript codebase keeps the UI and business logic together.
 - **Styling:** plain CSS with design tokens and CSS variables; lightweight and theme-friendly.
-- **Data and auth (planned):** PostgreSQL + Supabase Auth. Not connected yet; no credentials or hosted resources are required for local development.
+- **Data and auth:** Supabase Auth + PostgreSQL via the browser Supabase client. Configure `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`; apply the existing orders migration to the target Supabase project. Row-level security remains the authorization boundary.
 - **Tests:** Vitest for pure business logic.
 - **CI / packaging:** GitHub Actions and Docker.
 - **Rejected:** Flutter, because the first target is a browser-based dashboard; a separate Python API, because it adds another runtime before there is a concrete need.
@@ -74,6 +74,6 @@ Definition of done: lint, typecheck, tests, build, CI, docs, and PR description 
 | T-03 | Done · merged PR #3 · 2026-12-26 | Implement order list and create/edit/delete workflows using browser-local persistence until authentication is connected. | Validated CRUD flows with tests; destructive actions require confirmation; local-only limitation documented. |
 | T-04 | Done · merged PR #4 · 2026-12-26 | Implement order statuses and partial-return recording. | Partial returns preserve original quantities and reconcile returned units. |
 | T-05 | Done · merged PR #5 · 2026-12-26 | Add dashboard and financial summaries. | Completed, returned, and in-transit metrics reconcile against order records. |
-| T-06 | In progress · agent-gpt6 · 2026-12-26 | Add profile, preferences, and light/dark theme persistence. | English and RUB defaults; theme choice persists locally. |
-| T-07 | Planned | Add authentication and multi-user data isolation. | Each user can access only their own records; security policies tested. |
+| T-06 | Done · merged PR #6 · 2026-12-26 | Add profile, preferences, and light/dark theme persistence. | English and RUB defaults; theme choice persists locally. |
+| T-07 | In progress · agent-gpt6 · 2026-12-26 | Add email/password authentication and Supabase-backed order persistence. | Sign-in/sign-up works; CRUD is scoped to the signed-in user and protected by RLS; no service-role key in the browser. |
 | T-08 | Planned | Polish, accessibility, end-to-end coverage, and deployment preparation. | CI green, responsive/accessibility checks documented, deployment remains owner-gated. |

@@ -1,5 +1,5 @@
 -- BagFlow order storage. Designed for Supabase Postgres.
--- Apply only to a local/dev database during T-02; never run against hosted data here.
+-- Apply once to the owner's intended Supabase project when following SUPABASE_SETUP.md.
 
 create table public.orders (
   id uuid primary key default gen_random_uuid(),
