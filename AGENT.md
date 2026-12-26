@@ -73,7 +73,7 @@ Definition of done: lint, typecheck, tests, build, CI, docs, and PR description 
 | T-02 | Done · merged PR #2 · 2026-12-26 | Add a PostgreSQL schema and typed local data access contracts for orders, designed for future user ownership. | Schema reviewed; money stored exactly; migration and owner isolation tested locally; no hosted migration. |
 | T-03 | Done · merged PR #3 · 2026-12-26 | Implement order list and create/edit/delete workflows using browser-local persistence until authentication is connected. | Validated CRUD flows with tests; destructive actions require confirmation; local-only limitation documented. |
 | T-04 | Done · merged PR #4 · 2026-12-26 | Implement order statuses and partial-return recording. | Partial returns preserve original quantities and reconcile returned units. |
-| T-05 | In progress · agent-gpt6 · 2026-12-26 | Add dashboard and financial summaries. | Completed, returned, and in-transit metrics reconcile against order records. |
-| T-06 | Planned | Add profile, preferences, and light/dark theme persistence. | English and RUB defaults; theme choice persists locally. |
+| T-05 | Done · merged PR #5 · 2026-12-26 | Add dashboard and financial summaries. | Completed, returned, and in-transit metrics reconcile against order records. |
+| T-06 | In progress · agent-gpt6 · 2026-12-26 | Add profile, preferences, and light/dark theme persistence. | English and RUB defaults; theme choice persists locally. |
 | T-07 | Planned | Add authentication and multi-user data isolation. | Each user can access only their own records; security policies tested. |
 | T-08 | Planned | Polish, accessibility, end-to-end coverage, and deployment preparation. | CI green, responsive/accessibility checks documented, deployment remains owner-gated. |
