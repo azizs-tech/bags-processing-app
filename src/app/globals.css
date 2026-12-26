@@ -89,3 +89,7 @@ h1{margin:0;font-size:clamp(25px,3vw,31px);letter-spacing:-1.2px;font-weight:750
 /* T-04 order status and returns */
 .status-transition{display:block;max-width:112px;margin-top:6px;padding:4px 5px;border:1px solid var(--border);border-radius:6px;background:var(--surface);color:var(--text);font-size:9px}
 .status-transition:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+
+/* T-05 live financial dashboard */
+.dashboard-add-button{text-decoration:none;opacity:1;cursor:pointer}
