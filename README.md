@@ -29,7 +29,7 @@ docker run --rm -p 3000:3000 bagflow
 ```
 
 ## Order storage during the MVP
-- The current T-03 order screens use this browser's local storage for a single-user prototype.
+- The order workspace and dashboard use this browser's local storage for a single-user prototype.
 - Orders do not sync across browsers or devices. Avoid entering sensitive customer information until authenticated database persistence is connected.
 - The Supabase/PostgreSQL schema is prepared, but no hosted database is connected or migrated.
 
@@ -44,6 +44,7 @@ docker run --rm -p 3000:3000 bagflow
 - Do not apply migrations to a hosted project without explicit owner approval.
 
 ## Project notes
-- The dashboard includes browser-local order CRUD, guided status transitions, and partial-return recording.
+- The dashboard includes live order counts, in-transit capital, expected in-transit profit, and realized profit after returns.
+- Financial totals are calculated in integer kopecks and formatted as RUB; pending orders are excluded from in-transit capital, and cancelled orders are excluded from realized profit.
 - Do not add real credentials to the repository. See `.env.example`.
 - Read [AGENT.md](./AGENT.md) for architecture, workflow, backlog, and owner-gated actions.

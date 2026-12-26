@@ -54,7 +54,7 @@ function toForm(order: Order) {
   };
 }
 
-export function OrdersWorkspace() {
+export function OrdersWorkspace({ onOrdersChange }: { onOrdersChange?: (orders: Order[]) => void }) {
   const [orders, setOrders] = useState<Order[]>([]);
   const [loaded, setLoaded] = useState(false);
   const [editing, setEditing] = useState<Order | null>(null);
@@ -73,9 +73,11 @@ export function OrdersWorkspace() {
 
   const refresh = useCallback(async () => {
     if (!repository) return;
-    setOrders(await repository.list(LOCAL_OWNER_ID));
+    const nextOrders = await repository.list(LOCAL_OWNER_ID);
+    setOrders(nextOrders);
+    onOrdersChange?.(nextOrders);
     setLoaded(true);
-  }, [repository]);
+  }, [repository, onOrdersChange]);
 
   useEffect(() => { void refresh(); }, [refresh]);
 
