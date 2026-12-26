@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import type { FormEvent } from "react";
 import { OrdersWorkspace } from "./orders-workspace";
 import type { Order } from "@/lib/orders";
 import { calculateDashboardSummary } from "@/lib/finance";
@@ -21,12 +22,26 @@ function formatRubles(kopecks: number): string {
 export function DashboardShell() {
   const [theme, setTheme] = useState<Theme>("light");
   const [orders, setOrders] = useState<Order[]>([]);
+  const [profileName, setProfileName] = useState("Owner");
+  const [workspaceName, setWorkspaceName] = useState("Personal workspace");
+  const [profileNameDraft, setProfileNameDraft] = useState("Owner");
+  const [workspaceNameDraft, setWorkspaceNameDraft] = useState("Personal workspace");
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const summary = calculateDashboardSummary(orders);
 
   useEffect(() => {
     const savedTheme = window.localStorage.getItem("bagflow-theme");
-    if (savedTheme === "light" || savedTheme === "dark") {
-      setTheme(savedTheme);
+    if (savedTheme === "light" || savedTheme === "dark") setTheme(savedTheme);
+
+    const savedProfileName = window.localStorage.getItem("bagflow-profile-name");
+    const savedWorkspaceName = window.localStorage.getItem("bagflow-workspace-name");
+    if (savedProfileName?.trim()) {
+      setProfileName(savedProfileName);
+      setProfileNameDraft(savedProfileName);
+    }
+    if (savedWorkspaceName?.trim()) {
+      setWorkspaceName(savedWorkspaceName);
+      setWorkspaceNameDraft(savedWorkspaceName);
     }
   }, []);
 
@@ -34,6 +49,27 @@ export function DashboardShell() {
     document.documentElement.dataset.theme = theme;
     window.localStorage.setItem("bagflow-theme", theme);
   }, [theme]);
+
+  function openSettings() {
+    setProfileNameDraft(profileName);
+    setWorkspaceNameDraft(workspaceName);
+    setSettingsOpen(true);
+  }
+
+  function saveSettings(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const nextProfileName = profileNameDraft.trim();
+    const nextWorkspaceName = workspaceNameDraft.trim();
+    if (!nextProfileName || !nextWorkspaceName) return;
+
+    setProfileName(nextProfileName);
+    setWorkspaceName(nextWorkspaceName);
+    window.localStorage.setItem("bagflow-profile-name", nextProfileName);
+    window.localStorage.setItem("bagflow-workspace-name", nextWorkspaceName);
+    setSettingsOpen(false);
+  }
+
+  const avatarLetter = profileName.trim().charAt(0).toUpperCase() || "O";
 
   return (
     <main className="app-shell">
@@ -59,11 +95,11 @@ export function DashboardShell() {
             <div className="help-icon">?</div>
             <div><strong>Need a hand?</strong><span>Your workspace, made simple.</span></div>
           </div>
-          <div className="profile-mini">
-            <div className="avatar">A</div>
-            <div className="profile-copy"><strong>Personal workspace</strong><span>Owner account</span></div>
+          <button className="profile-mini profile-settings-trigger" type="button" onClick={openSettings} aria-label="Open profile and preferences">
+            <span className="avatar">{avatarLetter}</span>
+            <span className="profile-copy"><strong>{workspaceName}</strong><span>{profileName}</span></span>
             <span className="more-icon" aria-hidden="true">···</span>
-          </div>
+          </button>
         </div>
       </aside>
 
@@ -77,7 +113,7 @@ export function DashboardShell() {
               aria-label={`Switch to ${theme === "light" ? "dark" : "light"} theme`}>
               <span aria-hidden="true">{theme === "light" ? "☾" : "☀"}</span>
             </button>
-            <div className="avatar top-avatar" aria-label="Profile">A</div>
+            <button className="avatar top-avatar profile-avatar-button" type="button" onClick={openSettings} aria-label="Open profile settings">{avatarLetter}</button>
           </div>
         </header>
 
@@ -140,6 +176,44 @@ export function DashboardShell() {
           <footer className="page-footer"><span>BagFlow <span className="footer-dot">·</span> Personal order management</span><span>Built for clarity, one order at a time.</span></footer>
         </div>
       </section>
+
+      {settingsOpen && (
+        <div className="modal-backdrop" role="presentation" onMouseDown={(event) => {
+          if (event.target === event.currentTarget) setSettingsOpen(false);
+        }}>
+          <section className="order-modal settings-modal" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+            <div className="modal-heading">
+              <div><h2 id="settings-title">Profile & preferences</h2><p>Personalize your BagFlow workspace on this browser.</p></div>
+              <button type="button" className="modal-close" onClick={() => setSettingsOpen(false)} aria-label="Close settings">×</button>
+            </div>
+            <form onSubmit={saveSettings}>
+              <div className="form-grid">
+                <label className="form-wide">Your display name
+                  <input required maxLength={60} value={profileNameDraft} onChange={(event) => setProfileNameDraft(event.target.value)} placeholder="Enter your name" />
+                </label>
+                <label className="form-wide">Workspace name
+                  <input required maxLength={80} value={workspaceNameDraft} onChange={(event) => setWorkspaceNameDraft(event.target.value)} placeholder="Enter a workspace name" />
+                </label>
+                <label>Language
+                  <input value="English" disabled readOnly />
+                </label>
+                <label>Currency
+                  <input value="RUB · Russian ruble" disabled readOnly />
+                </label>
+                <div className="settings-preference form-wide">
+                  <span className="settings-preference-label">Appearance</span>
+                  <div className="settings-theme-options">
+                    <button type="button" className={theme === "light" ? "settings-theme-option selected" : "settings-theme-option"} onClick={() => setTheme("light")} aria-pressed={theme === "light"}>☀ Light</button>
+                    <button type="button" className={theme === "dark" ? "settings-theme-option selected" : "settings-theme-option"} onClick={() => setTheme("dark")} aria-pressed={theme === "dark"}>☾ Dark</button>
+                  </div>
+                </div>
+              </div>
+              <p className="form-note">Profile details and appearance are saved locally in this browser. Language and currency are currently fixed to your selected defaults: English and RUB.</p>
+              <div className="modal-actions"><button type="button" className="secondary-button" onClick={() => setSettingsOpen(false)}>Cancel</button><button type="submit" className="primary-button active-button">Save preferences</button></div>
+            </form>
+          </section>
+        </div>
+      )}
     </main>
   );
 }
