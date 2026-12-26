@@ -10,10 +10,10 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 type Theme = "light" | "dark";
 
 const navigation = [
-  { label: "Overview", icon: "◫", active: true },
-  { label: "Orders", icon: "▤", active: false },
-  { label: "Returns", icon: "↶", active: false },
-  { label: "Analytics", icon: "▥", active: false },
+  { label: "Overview", icon: "◫", href: "#overview" },
+  { label: "Orders", icon: "▤", href: "#orders" },
+  { label: "Returns", icon: "↶", href: "#returns" },
+  { label: "Analytics", icon: "▥", href: "#analytics" },
 ];
 
 function formatRubles(kopecks: number): string {
@@ -84,13 +84,9 @@ export function DashboardShell({ userId, userEmail, supabase, onSignOut }: { use
         <div className="workspace-label">WORKSPACE</div>
         <nav className="main-nav" aria-label="Main navigation">
           {navigation.map((item) => (
-            <a className={item.active ? "nav-link active" : "nav-link"}
-              href={item.active ? "#overview" : "#coming-soon"} key={item.label}
-              aria-current={item.active ? "page" : undefined}
-              title={item.active ? undefined : "Available in a later task"}>
+            <a className="nav-link" href={item.href} key={item.label}>
               <span className="nav-icon" aria-hidden="true">{item.icon}</span>
               <span>{item.label}</span>
-              {!item.active && <span className="nav-soon">Soon</span>}
             </a>
           ))}
         </nav>
@@ -178,6 +174,57 @@ export function DashboardShell({ userId, userEmail, supabase, onSignOut }: { use
           </section>
 
           <OrdersWorkspace ownerId={userId} supabase={supabase} onOrdersChange={setOrders} />
+          <section className="orders-workspace" id="returns" aria-labelledby="returns-title">
+            <div className="orders-toolbar">
+              <div>
+                <h2 id="returns-title">Returns</h2>
+                <p>Orders with returned units, including partial and full returns.</p>
+              </div>
+            </div>
+            {orders.filter((order) => order.returnedQuantity > 0).length === 0 ? (
+              <div className="orders-empty">
+                <h3>No returns recorded</h3>
+                <p>When you record a return on an order, it will appear here.</p>
+              </div>
+            ) : (
+              <div className="orders-table-wrap">
+                <table className="orders-table">
+                  <thead><tr><th>Bag model</th><th>Platform</th><th>Order date</th><th>Returned</th><th>Original quantity</th><th>Status</th></tr></thead>
+                  <tbody>
+                    {orders.filter((order) => order.returnedQuantity > 0).map((order) => (
+                      <tr key={order.id}>
+                        <td><strong>{order.bagModel}</strong></td>
+                        <td>{order.platform}</td>
+                        <td>{order.orderDate}</td>
+                        <td>{order.returnedQuantity}</td>
+                        <td>{order.quantity}</td>
+                        <td><span className={`order-status status-${order.status}`}>{order.status.replace("_", " ")}</span></td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </section>
+          <section className="orders-workspace" id="analytics" aria-labelledby="analytics-title">
+            <div className="orders-toolbar">
+              <div>
+                <h2 id="analytics-title">Analytics</h2>
+                <p>A live summary calculated from your saved orders.</p>
+              </div>
+            </div>
+            <div className="metric-grid" aria-label="Order analytics">
+              <article className="metric-card"><div className="metric-label">Total orders</div><div className="metric-value">{summary.totalOrders}</div><div className="metric-note">All recorded orders</div></article>
+              <article className="metric-card"><div className="metric-label">Pending</div><div className="metric-value">{summary.pendingOrders}</div><div className="metric-note">Awaiting dispatch</div></article>
+              <article className="metric-card"><div className="metric-label">In transit</div><div className="metric-value">{summary.inTransitOrders}</div><div className="metric-note">Currently being delivered</div></article>
+              <article className="metric-card"><div className="metric-label">Returns</div><div className="metric-value">{summary.returnedOrders}</div><div className="metric-note">Orders with returned units</div></article>
+            </div>
+            <div className="finance-grid">
+              <article className="finance-card"><div className="finance-label">Capital in transit</div><div className="finance-value">{formatRubles(summary.capitalInTransitKopecks)}</div><p>Purchase cost of active deliveries</p></article>
+              <article className="finance-card"><div className="finance-label">Expected profit in transit</div><div className="finance-value">{formatRubles(summary.expectedProfitInTransitKopecks)}</div><p>Estimated margin from active deliveries</p></article>
+              <article className="finance-card"><div className="finance-label">Realized profit</div><div className="finance-value">{formatRubles(summary.realizedProfitKopecks)}</div><p>Profit from completed orders after returns</p></article>
+            </div>
+          </section>
           <footer className="page-footer"><span>AureaBagsFlow <span className="footer-dot">·</span> Personal order management</span><span>Built for clarity, one order at a time.</span></footer>
         </div>
       </section>
