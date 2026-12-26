@@ -59,13 +59,13 @@ export function AuthGate() {
     }
   }
 
-  if (!ready) return <main className="auth-screen"><p>Checking your BagFlow session…</p></main>;
+  if (!ready) return <main className="auth-screen"><p>Checking your AureaBagsFlow session…</p></main>;
 
   if (!client) {
     return <main className="auth-screen"><section className="auth-card">
-      <div className="auth-brand"><span className="brand-mark">B</span> bagflow</div>
+      <div className="auth-brand"><span className="brand-mark">B</span> AureaBagsFlow</div>
       <h1>Connect your workspace</h1>
-      <p>BagFlow is deployed, but Supabase is not configured yet. Add the Project URL and publishable key to your Render environment variables, then redeploy.</p>
+      <p>AureaBagsFlow is deployed, but Supabase is not configured yet. Add the Project URL and publishable key to your Render environment variables, then redeploy.</p>
       <p className="auth-help">Required names: <code>NEXT_PUBLIC_SUPABASE_URL</code> and <code>NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY</code>.</p>
     </section></main>;
   }
@@ -80,9 +80,9 @@ export function AuthGate() {
   }
 
   return <main className="auth-screen"><section className="auth-card">
-    <div className="auth-brand"><span className="brand-mark">B</span> bagflow</div>
+    <div className="auth-brand"><span className="brand-mark">B</span> AureaBagsFlow</div>
     <h1>{mode === "signin" ? "Welcome back" : "Create your account"}</h1>
-    <p>{mode === "signin" ? "Sign in to access your orders from any device." : "Create your private BagFlow workspace."}</p>
+    <p>{mode === "signin" ? "Sign in to access your orders from any device." : "Create your private AureaBagsFlow workspace."}</p>
     <form className="auth-form" onSubmit={(event) => void handleSubmit(event)}>
       <label>Email address<input required type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="you@example.com" /></label>
       <label>Password<input required type="password" minLength={8} autoComplete={mode === "signin" ? "current-password" : "new-password"} value={password} onChange={(event) => setPassword(event.target.value)} placeholder="At least 8 characters" /></label>
@@ -90,7 +90,7 @@ export function AuthGate() {
       {message && <p className="auth-message" role="status">{message}</p>}
       <button className="primary-button active-button auth-submit" type="submit" disabled={busy}>{busy ? "Please wait…" : mode === "signin" ? "Sign in" : "Create account"}</button>
     </form>
-    <p className="auth-switch">{mode === "signin" ? "New to BagFlow?" : "Already have an account?"}{" "}
+    <p className="auth-switch">{mode === "signin" ? "New to AureaBagsFlow?" : "Already have an account?"}{" "}
       <button type="button" onClick={() => { setMode(mode === "signin" ? "signup" : "signin"); setError(""); setMessage(""); }}>
         {mode === "signin" ? "Create an account" : "Sign in"}
       </button>
