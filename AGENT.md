@@ -71,8 +71,8 @@ Definition of done: lint, typecheck, tests, build, CI, docs, and PR description 
 |---|---|---|---|
 | T-01 | Done · merged PR #1 · 2026-12-26 | Bootstrap Next.js project, CI/container setup, documentation, and responsive dashboard shell. | App scaffold and dashboard compile; finance helper tests pass; lint, typecheck, tests, and build pass; PR opened. |
 | T-02 | Done · merged PR #2 · 2026-12-26 | Add a PostgreSQL schema and typed local data access contracts for orders, designed for future user ownership. | Schema reviewed; money stored exactly; migration and owner isolation tested locally; no hosted migration. |
-| T-03 | In progress · agent-gpt6 · 2026-12-26 | Implement order list and create/edit/delete workflows using browser-local persistence until authentication is connected. | Validated CRUD flows with tests; destructive actions require confirmation; local-only limitation documented. |
-| T-04 | Planned | Implement order statuses and partial-return recording. | Partial returns preserve original quantities and reconcile returned units. |
+| T-03 | Done · merged PR #3 · 2026-12-26 | Implement order list and create/edit/delete workflows using browser-local persistence until authentication is connected. | Validated CRUD flows with tests; destructive actions require confirmation; local-only limitation documented. |
+| T-04 | In progress · agent-gpt6 · 2026-12-26 | Implement order statuses and partial-return recording. | Partial returns preserve original quantities and reconcile returned units. |
 | T-05 | Planned | Add dashboard and financial summaries. | Completed, returned, and in-transit metrics reconcile against order records. |
 | T-06 | Planned | Add profile, preferences, and light/dark theme persistence. | English and RUB defaults; theme choice persists locally. |
 | T-07 | Planned | Add authentication and multi-user data isolation. | Each user can access only their own records; security policies tested. |
