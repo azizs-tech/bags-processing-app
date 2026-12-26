@@ -1,0 +1,230 @@
+"use client";
+
+import { useCallback, useEffect, useMemo, useState } from "react";
+import type { FormEvent } from "react";
+import type { NewOrder, Order, OrderStatus } from "@/lib/orders";
+import { validateNewOrder } from "@/lib/orders";
+import { createBrowserOrderRepository } from "@/lib/local-order-repository";
+
+const LOCAL_OWNER_ID = "local-owner";
+const EMPTY_FORM = {
+  platform: "",
+  deliveryCompany: "",
+  bagModel: "",
+  orderDate: "",
+  quantity: "1",
+  purchasePrice: "",
+  sellingPrice: "",
+  status: "pending" as OrderStatus,
+  notes: "",
+};
+
+function moneyToKopecks(value: string): number | null {
+  const normalized = value.trim().replace(",", ".");
+  if (!/^\d+(\.\d{1,2})?$/.test(normalized)) return null;
+  const [rubles, kopecks = ""] = normalized.split(".");
+  const result = Number(rubles) * 100 + Number(kopecks.padEnd(2, "0"));
+  return Number.isSafeInteger(result) ? result : null;
+}
+
+function formatMoney(kopecks: number): string {
+  return new Intl.NumberFormat("en", {
+    style: "currency",
+    currency: "RUB",
+    minimumFractionDigits: 2,
+  }).format(kopecks / 100);
+}
+
+function toForm(order: Order) {
+  return {
+    platform: order.platform,
+    deliveryCompany: order.deliveryCompany,
+    bagModel: order.bagModel,
+    orderDate: order.orderDate,
+    quantity: String(order.quantity),
+    purchasePrice: (order.purchasePriceKopecks / 100).toFixed(2),
+    sellingPrice: (order.sellingPriceKopecks / 100).toFixed(2),
+    status: order.status,
+    notes: order.notes,
+  };
+}
+
+export function OrdersWorkspace() {
+  const [orders, setOrders] = useState<Order[]>([]);
+  const [loaded, setLoaded] = useState(false);
+  const [editing, setEditing] = useState<Order | null>(null);
+  const [form, setForm] = useState(EMPTY_FORM);
+  const [formOpen, setFormOpen] = useState(false);
+  const [errors, setErrors] = useState<string[]>([]);
+  const [message, setMessage] = useState("");
+
+  const repository = useMemo(() => {
+    if (typeof window === "undefined") return null;
+    return createBrowserOrderRepository();
+  }, []);
+
+  const refresh = useCallback(async () => {
+    if (!repository) return;
+    setOrders(await repository.list(LOCAL_OWNER_ID));
+    setLoaded(true);
+  }, [repository]);
+
+  useEffect(() => { void refresh(); }, [refresh]);
+
+  function openCreate() {
+    setEditing(null);
+    setForm({ ...EMPTY_FORM, orderDate: new Date().toISOString().slice(0, 10) });
+    setErrors([]);
+    setMessage("");
+    setFormOpen(true);
+  }
+
+  function openEdit(order: Order) {
+    setEditing(order);
+    setForm(toForm(order));
+    setErrors([]);
+    setMessage("");
+    setFormOpen(true);
+  }
+
+  function closeForm() {
+    setFormOpen(false);
+    setEditing(null);
+    setErrors([]);
+  }
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!repository) return;
+
+    const purchasePriceKopecks = moneyToKopecks(form.purchasePrice);
+    const sellingPriceKopecks = moneyToKopecks(form.sellingPrice);
+    const newOrder: NewOrder = {
+      ownerId: LOCAL_OWNER_ID,
+      platform: form.platform.trim(),
+      deliveryCompany: form.deliveryCompany.trim(),
+      bagModel: form.bagModel.trim(),
+      orderDate: form.orderDate,
+      quantity: Number(form.quantity),
+      returnedQuantity: editing?.returnedQuantity ?? 0,
+      purchasePriceKopecks: purchasePriceKopecks ?? -1,
+      sellingPriceKopecks: sellingPriceKopecks ?? -1,
+      status: form.status,
+      notes: form.notes.trim(),
+    };
+
+    const validationErrors = validateNewOrder(newOrder);
+    if (purchasePriceKopecks === null) validationErrors.push("Enter a valid purchase price (for example, 1250.00).");
+    if (sellingPriceKopecks === null) validationErrors.push("Enter a valid selling price (for example, 1800.00).");
+    if (validationErrors.length) {
+      setErrors(validationErrors);
+      return;
+    }
+
+    try {
+      if (editing) await repository.update(LOCAL_OWNER_ID, editing.id, newOrder);
+      else await repository.create(newOrder);
+      await refresh();
+      closeForm();
+      setMessage(editing ? "Order updated." : "Order added.");
+    } catch {
+      setErrors(["Could not save this order. Please try again."]);
+    }
+  }
+
+  async function handleDelete(order: Order) {
+    if (!repository || !window.confirm(`Delete the order for "${order.bagModel}"? This cannot be undone.`)) return;
+    try {
+      await repository.delete(LOCAL_OWNER_ID, order.id);
+      await refresh();
+      setMessage("Order deleted.");
+    } catch {
+      setMessage("Could not delete this order. Please try again.");
+    }
+  }
+
+  return (
+    <section className="orders-workspace" id="orders">
+      <div className="orders-toolbar">
+        <div>
+          <h2>All orders</h2>
+          <p>Manage your bag orders. Data is currently saved in this browser.</p>
+        </div>
+        <button className="primary-button active-button" type="button" onClick={openCreate}>
+          <span aria-hidden="true">＋</span> Add order
+        </button>
+      </div>
+
+      {message && <p className="orders-message" role="status">{message}</p>}
+
+      {!loaded ? <p className="orders-loading">Loading your orders…</p> :
+        orders.length === 0 ? (
+          <div className="orders-empty">
+            <div className="empty-box" aria-hidden="true">▤</div>
+            <h3>No orders yet</h3>
+            <p>Add your first order to start tracking bag models, delivery, and costs.</p>
+            <button className="primary-button active-button" type="button" onClick={openCreate}>＋ Add your first order</button>
+          </div>
+        ) : (
+          <div className="orders-table-wrap">
+            <table className="orders-table">
+              <thead><tr>
+                <th>Order / bag model</th><th>Platform</th><th>Delivery</th>
+                <th>Date</th><th>Qty</th><th>Purchase</th><th>Selling</th>
+                <th>Status</th><th><span className="sr-only">Actions</span></th>
+              </tr></thead>
+              <tbody>
+                {orders.map((order) => (
+                  <tr key={order.id}>
+                    <td><strong>{order.bagModel}</strong><span className="table-sub">{order.id.slice(0, 8)}</span></td>
+                    <td>{order.platform}</td><td>{order.deliveryCompany}</td>
+                    <td>{order.orderDate}</td><td>{order.quantity}</td>
+                    <td>{formatMoney(order.purchasePriceKopecks)}</td>
+                    <td>{formatMoney(order.sellingPriceKopecks)}</td>
+                    <td><span className={`order-status status-${order.status}`}>{order.status.replace("_", " ")}</span></td>
+                    <td><div className="row-actions">
+                      <button type="button" onClick={() => openEdit(order)} aria-label={`Edit ${order.bagModel}`}>Edit</button>
+                      <button type="button" className="delete-action" onClick={() => void handleDelete(order)} aria-label={`Delete ${order.bagModel}`}>Delete</button>
+                    </div></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+
+      {formOpen && (
+        <div className="modal-backdrop" role="presentation" onMouseDown={(event) => {
+          if (event.target === event.currentTarget) closeForm();
+        }}>
+          <section className="order-modal" role="dialog" aria-modal="true" aria-labelledby="order-modal-title">
+            <div className="modal-heading">
+              <div><h2 id="order-modal-title">{editing ? "Edit order" : "Add a new order"}</h2><p>Enter the order details below.</p></div>
+              <button type="button" className="modal-close" onClick={closeForm} aria-label="Close dialog">×</button>
+            </div>
+            <form onSubmit={(event) => void handleSubmit(event)}>
+              <div className="form-grid">
+                <label>Sales platform<input required maxLength={120} value={form.platform} onChange={(e) => setForm({...form, platform:e.target.value})} placeholder="e.g. Avito" /></label>
+                <label>Delivery company<input required maxLength={120} value={form.deliveryCompany} onChange={(e) => setForm({...form, deliveryCompany:e.target.value})} placeholder="e.g. CDEK" /></label>
+                <label className="form-wide">Bag model<input required maxLength={160} value={form.bagModel} onChange={(e) => setForm({...form, bagModel:e.target.value})} placeholder="Enter bag model" /></label>
+                <label>Order date<input required type="date" value={form.orderDate} onChange={(e) => setForm({...form, orderDate:e.target.value})} /></label>
+                <label>Quantity<input required type="number" min="1" step="1" value={form.quantity} onChange={(e) => setForm({...form, quantity:e.target.value})} /></label>
+                <label>Purchase price (RUB)<input required inputMode="decimal" value={form.purchasePrice} onChange={(e) => setForm({...form, purchasePrice:e.target.value})} placeholder="0.00" /></label>
+                <label>Selling price (RUB)<input required inputMode="decimal" value={form.sellingPrice} onChange={(e) => setForm({...form, sellingPrice:e.target.value})} placeholder="0.00" /></label>
+                <label>Status<select value={form.status} onChange={(e) => setForm({...form, status:e.target.value as OrderStatus})}>
+                  <option value="pending">Pending</option><option value="in_transit">In transit</option>
+                  <option value="completed">Completed</option><option value="returned">Returned</option>
+                  <option value="cancelled">Cancelled</option>
+                </select></label>
+                <label className="form-wide">Notes (optional)<textarea rows={3} maxLength={2000} value={form.notes} onChange={(e) => setForm({...form, notes:e.target.value})} placeholder="Additional details…" /></label>
+              </div>
+              {editing?.returnedQuantity ? <p className="form-note">Returned units already recorded: {editing.returnedQuantity}. Return editing will be available in the returns task.</p> : null}
+              {errors.length > 0 && <ul className="form-errors" role="alert">{errors.map((error) => <li key={error}>{error}</li>)}</ul>}
+              <div className="modal-actions"><button type="button" className="secondary-button" onClick={closeForm}>Cancel</button><button type="submit" className="primary-button active-button">{editing ? "Save changes" : "Create order"}</button></div>
+            </form>
+          </section>
+        </div>
+      )}
+    </section>
+  );
+}

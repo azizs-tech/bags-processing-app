@@ -28,6 +28,11 @@ docker build -t bagflow .
 docker run --rm -p 3000:3000 bagflow
 ```
 
+## Order storage during the MVP
+- The current T-03 order screens use this browser's local storage for a single-user prototype.
+- Orders do not sync across browsers or devices. Avoid entering sensitive customer information until authenticated database persistence is connected.
+- The Supabase/PostgreSQL schema is prepared, but no hosted database is connected or migrated.
+
 ## Database development
 - The order schema is in `supabase/migrations/` and targets Supabase Postgres.
 - Migration tests use an embedded local PostgreSQL engine as part of `npm test`; they do not connect to a hosted database.
