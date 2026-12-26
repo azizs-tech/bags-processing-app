@@ -18,22 +18,31 @@ export function AuthGate() {
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    const supabase = getSupabaseBrowserClient();
-    setClient(supabase);
-    if (!supabase) {
-      setReady(true);
-      return;
-    }
-    void supabase.auth.getSession().then(({ data, error: sessionError }) => {
-      if (sessionError) setError(sessionError.message);
-      setSession(data.session);
-      setReady(true);
+    let active = true;
+    let unsubscribe = () => {};
+    void getSupabaseBrowserClient().then((supabase) => {
+      if (!active) return;
+      setClient(supabase);
+      if (!supabase) {
+        setReady(true);
+        return;
+      }
+      const { data: listener } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+        setSession(nextSession);
+        setReady(true);
+      });
+      unsubscribe = () => listener.subscription.unsubscribe();
+      void supabase.auth.getSession().then(({ data, error: sessionError }) => {
+        if (!active) return;
+        if (sessionError) setError(sessionError.message);
+        setSession(data.session);
+        setReady(true);
+      });
     });
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, nextSession) => {
-      setSession(nextSession);
-      setReady(true);
-    });
-    return () => listener.subscription.unsubscribe();
+    return () => {
+      active = false;
+      unsubscribe();
+    };
   }, []);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -59,13 +68,13 @@ export function AuthGate() {
     }
   }
 
-  if (!ready) return <main className="auth-screen"><p>Checking your AureaBagsFlow session…</p></main>;
+  if (!ready) return <main className="auth-screen"><p>Connecting to AureaBagsFlow…</p></main>;
 
   if (!client) {
     return <main className="auth-screen"><section className="auth-card">
       <div className="auth-brand"><span className="brand-mark">B</span> AureaBagsFlow</div>
       <h1>Connect your workspace</h1>
-      <p>AureaBagsFlow is deployed, but Supabase is not configured yet. Add the Project URL and publishable key to your Render environment variables, then redeploy.</p>
+      <p>AureaBagsFlow cannot read the Supabase settings from the running service. Check the Render environment variables and redeploy.</p>
       <p className="auth-help">Required names: <code>NEXT_PUBLIC_SUPABASE_URL</code> and <code>NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY</code>.</p>
     </section></main>;
   }
