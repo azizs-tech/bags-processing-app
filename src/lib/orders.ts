@@ -19,6 +19,7 @@ export type Order = {
   returnedQuantity: number;
   purchasePriceKopecks: number;
   sellingPriceKopecks: number;
+  commissionKopecks: number;
   status: OrderStatus;
   notes: string;
   createdAt: string;
@@ -73,6 +74,7 @@ export function validateNewOrder(order: NewOrder): string[] {
   for (const [label, value] of [
     ["Purchase price", order.purchasePriceKopecks],
     ["Selling price", order.sellingPriceKopecks],
+    ["Commission", order.commissionKopecks],
   ] as const) {
     if (!Number.isSafeInteger(value) || value < 0) {
       errors.push(`${label} must be a non-negative whole number of kopecks.`);
