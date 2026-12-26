@@ -100,3 +100,7 @@ export class SupabaseOrderRepository implements OrderRepository {
     if (count === 0) throw new Error("Order not found.");
   }
 }
+
+export function createSupabaseOrderRepository(client: SupabaseClient): SupabaseOrderRepository {
+  return new SupabaseOrderRepository(client);
+}
