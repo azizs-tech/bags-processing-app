@@ -87,3 +87,50 @@ export function validateNewOrder(order: NewOrder): string[] {
 
   return errors;
 }
+
+
+/** Status changes are intentionally one-way; a return is recorded separately. */
+export function getAvailableStatusTransitions(status: OrderStatus): OrderStatus[] {
+  switch (status) {
+    case "pending":
+      return ["in_transit", "cancelled"];
+    case "in_transit":
+      return ["completed", "cancelled"];
+    case "completed":
+    case "returned":
+    case "cancelled":
+      return [];
+  }
+}
+
+/** Move an order through its operational lifecycle without editing return totals. */
+export function transitionOrderStatus(order: Order, nextStatus: OrderStatus): Order {
+  if (!getAvailableStatusTransitions(order.status).includes(nextStatus)) {
+    throw new Error(`Cannot change an order from ${order.status.replace("_", " ")} to ${nextStatus.replace("_", " ")}.`);
+  }
+
+  return { ...order, status: nextStatus, updatedAt: new Date().toISOString() };
+}
+
+/** Record one return event as a quantity. The original order quantity is never changed. */
+export function recordOrderReturn(order: Order, quantity: number): Order {
+  if (order.status !== "completed") {
+    throw new Error("Only completed orders can receive a return.");
+  }
+  if (!Number.isSafeInteger(quantity) || quantity <= 0) {
+    throw new Error("Return quantity must be a positive whole number.");
+  }
+
+  const remaining = order.quantity - order.returnedQuantity;
+  if (quantity > remaining) {
+    throw new Error(`You can return at most ${remaining} more unit(s).`);
+  }
+
+  const returnedQuantity = order.returnedQuantity + quantity;
+  return {
+    ...order,
+    returnedQuantity,
+    status: returnedQuantity === order.quantity ? "returned" : "completed",
+    updatedAt: new Date().toISOString(),
+  };
+}
