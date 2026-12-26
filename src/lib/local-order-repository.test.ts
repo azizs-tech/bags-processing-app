@@ -18,6 +18,7 @@ const sample: NewOrder = {
   returnedQuantity: 0,
   purchasePriceKopecks: 100_000,
   sellingPriceKopecks: 150_000,
+  commissionKopecks: 0,
   status: "pending",
   notes: "",
 };
