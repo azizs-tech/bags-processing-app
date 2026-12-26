@@ -5,6 +5,7 @@ import type { FormEvent } from "react";
 import { OrdersWorkspace } from "./orders-workspace";
 import type { Order } from "@/lib/orders";
 import { calculateDashboardSummary } from "@/lib/finance";
+import type { SupabaseClient } from "@supabase/supabase-js";
 
 type Theme = "light" | "dark";
 
@@ -19,12 +20,12 @@ function formatRubles(kopecks: number): string {
   return new Intl.NumberFormat("en", { style: "currency", currency: "RUB" }).format(kopecks / 100);
 }
 
-export function DashboardShell() {
+export function DashboardShell({ userId, userEmail, supabase, onSignOut }: { userId: string; userEmail: string; supabase: SupabaseClient; onSignOut: () => void }) {
   const [theme, setTheme] = useState<Theme>("light");
   const [orders, setOrders] = useState<Order[]>([]);
-  const [profileName, setProfileName] = useState("Owner");
+  const [profileName, setProfileName] = useState(userEmail || "Owner");
   const [workspaceName, setWorkspaceName] = useState("Personal workspace");
-  const [profileNameDraft, setProfileNameDraft] = useState("Owner");
+  const [profileNameDraft, setProfileNameDraft] = useState(userEmail || "Owner");
   const [workspaceNameDraft, setWorkspaceNameDraft] = useState("Personal workspace");
   const [settingsOpen, setSettingsOpen] = useState(false);
   const summary = calculateDashboardSummary(orders);
@@ -113,7 +114,7 @@ export function DashboardShell() {
               aria-label={`Switch to ${theme === "light" ? "dark" : "light"} theme`}>
               <span aria-hidden="true">{theme === "light" ? "☾" : "☀"}</span>
             </button>
-            <button className="avatar top-avatar profile-avatar-button" type="button" onClick={openSettings} aria-label="Open profile settings">{avatarLetter}</button>
+            <button className="avatar top-avatar profile-avatar-button" type="button" onClick={openSettings} aria-label="Open profile settings">{avatarLetter}</button>\n            <button className="sign-out-button" type="button" onClick={onSignOut}>Sign out</button>
           </div>
         </header>
 
@@ -172,7 +173,7 @@ export function DashboardShell() {
             </article>
           </section>
 
-          <OrdersWorkspace onOrdersChange={setOrders} />
+          <OrdersWorkspace ownerId={userId} supabase={supabase} onOrdersChange={setOrders} />
           <footer className="page-footer"><span>BagFlow <span className="footer-dot">·</span> Personal order management</span><span>Built for clarity, one order at a time.</span></footer>
         </div>
       </section>
