@@ -69,9 +69,9 @@ Definition of done: lint, typecheck, tests, build, CI, docs, and PR description 
 
 | ID | Status | Description | Acceptance |
 |---|---|---|---|
-| T-01 | In progress · agent-gpt6 · 2026-12-26 | Bootstrap Next.js project, CI/container setup, documentation, and responsive dashboard shell. | App scaffold and dashboard compile; finance helper tests pass; lint, typecheck, tests, and build pass; PR opened. |
-| T-02 | In progress · agent-gpt6 · 2026-12-26 | Add a PostgreSQL schema and typed local data access contracts for orders, designed for future user ownership. | Schema reviewed; money stored exactly; migration and owner isolation tested locally; no hosted migration. |
-| T-03 | Planned | Implement order list and create/edit/delete workflows. | Validated CRUD flows with tests; destructive actions require confirmation. |
+| T-01 | Done · merged PR #1 · 2026-12-26 | Bootstrap Next.js project, CI/container setup, documentation, and responsive dashboard shell. | App scaffold and dashboard compile; finance helper tests pass; lint, typecheck, tests, and build pass; PR opened. |
+| T-02 | Done · merged PR #2 · 2026-12-26 | Add a PostgreSQL schema and typed local data access contracts for orders, designed for future user ownership. | Schema reviewed; money stored exactly; migration and owner isolation tested locally; no hosted migration. |
+| T-03 | In progress · agent-gpt6 · 2026-12-26 | Implement order list and create/edit/delete workflows. | Validated CRUD flows with tests; destructive actions require confirmation. |
 | T-04 | Planned | Implement order statuses and partial-return recording. | Partial returns preserve original quantities and reconcile returned units. |
 | T-05 | Planned | Add dashboard and financial summaries. | Completed, returned, and in-transit metrics reconcile against order records. |
 | T-06 | Planned | Add profile, preferences, and light/dark theme persistence. | English and RUB defaults; theme choice persists locally. |
