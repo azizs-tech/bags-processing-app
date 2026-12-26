@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import type { FormEvent } from "react";
 import { OrdersWorkspace } from "./orders-workspace";
 import type { Order } from "@/lib/orders";
 import { calculateDashboardSummary } from "@/lib/finance";
@@ -55,7 +56,7 @@ export function DashboardShell() {
     setSettingsOpen(true);
   }
 
-  function saveSettings(event: React.FormEvent<HTMLFormElement>) {
+  function saveSettings(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const nextProfileName = profileNameDraft.trim();
     const nextWorkspaceName = workspaceNameDraft.trim();
@@ -194,10 +195,10 @@ export function DashboardShell() {
                   <input required maxLength={80} value={workspaceNameDraft} onChange={(event) => setWorkspaceNameDraft(event.target.value)} placeholder="Enter a workspace name" />
                 </label>
                 <label>Language
-                  <input value="English" disabled readOnly aria-describedby="language-note" />
+                  <input value="English" disabled readOnly />
                 </label>
                 <label>Currency
-                  <input value="RUB · Russian ruble" disabled readOnly aria-describedby="currency-note" />
+                  <input value="RUB · Russian ruble" disabled readOnly />
                 </label>
                 <div className="settings-preference form-wide">
                   <span className="settings-preference-label">Appearance</span>
