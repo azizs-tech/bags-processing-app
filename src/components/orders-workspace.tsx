@@ -73,10 +73,15 @@ export function OrdersWorkspace({ ownerId, supabase, onOrdersChange }: { ownerId
 
   const refresh = useCallback(async () => {
     if (!repository) return;
-    const nextOrders = await repository.list(ownerId);
-    setOrders(nextOrders);
-    onOrdersChange?.(nextOrders);
-    setLoaded(true);
+    try {
+      const nextOrders = await repository.list(ownerId);
+      setOrders(nextOrders);
+      onOrdersChange?.(nextOrders);
+    } catch (error) {
+      setMessage(error instanceof Error ? `Could not load orders: ${error.message}` : "Could not load orders.");
+    } finally {
+      setLoaded(true);
+    }
   }, [repository, ownerId, onOrdersChange]);
 
   useEffect(() => { void refresh(); }, [refresh]);
