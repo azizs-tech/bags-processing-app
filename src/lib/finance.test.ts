@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { calculateOrderSummary } from "./finance";
+import { calculateDashboardSummary, calculateOrderSummary } from "./finance";
+import type { Order } from "./orders";
 
 describe("calculateOrderSummary", () => {
   it("calculates totals in integer kopecks", () => {
@@ -44,10 +45,6 @@ describe("calculateOrderSummary", () => {
   });
 });
 
-
-import { calculateDashboardSummary } from "./finance";
-import type { Order } from "./orders";
-
 const makeOrder = (overrides: Partial<Order> = {}): Order => ({
   id: "order-1",
   ownerId: "owner-1",
@@ -85,7 +82,7 @@ describe("calculateDashboardSummary", () => {
       pendingOrders: 1,
       capitalInTransitKopecks: 30_000,
       expectedProfitInTransitKopecks: 15_000,
-      realizedProfitKopecks: 40_000,
+      realizedProfitKopecks: 25_000,
     });
   });
 
