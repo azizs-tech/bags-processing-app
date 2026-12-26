@@ -20,6 +20,7 @@ const EMPTY_FORM = {
   quantity: "1",
   purchasePrice: "",
   sellingPrice: "",
+  commission: "0",
   status: "pending" as OrderStatus,
   notes: "",
 };
@@ -49,6 +50,7 @@ function toForm(order: Order) {
     quantity: String(order.quantity),
     purchasePrice: (order.purchasePriceKopecks / 100).toFixed(2),
     sellingPrice: (order.sellingPriceKopecks / 100).toFixed(2),
+    commission: (order.commissionKopecks / 100).toFixed(2),
     status: order.status,
     notes: order.notes,
   };
@@ -114,6 +116,7 @@ export function OrdersWorkspace({ ownerId, supabase, onOrdersChange }: { ownerId
 
     const purchasePriceKopecks = moneyToKopecks(form.purchasePrice);
     const sellingPriceKopecks = moneyToKopecks(form.sellingPrice);
+    const commissionKopecks = moneyToKopecks(form.commission);
     const newOrder: NewOrder = {
       ownerId,
       platform: form.platform.trim(),
@@ -124,6 +127,7 @@ export function OrdersWorkspace({ ownerId, supabase, onOrdersChange }: { ownerId
       returnedQuantity: editing?.returnedQuantity ?? 0,
       purchasePriceKopecks: purchasePriceKopecks ?? -1,
       sellingPriceKopecks: sellingPriceKopecks ?? -1,
+      commissionKopecks: commissionKopecks ?? -1,
       status: editing?.status ?? "pending",
       notes: form.notes.trim(),
     };
@@ -131,6 +135,7 @@ export function OrdersWorkspace({ ownerId, supabase, onOrdersChange }: { ownerId
     const validationErrors = validateNewOrder(newOrder);
     if (purchasePriceKopecks === null) validationErrors.push("Enter a valid purchase price (for example, 1250.00).");
     if (sellingPriceKopecks === null) validationErrors.push("Enter a valid selling price (for example, 1800.00).");
+    if (commissionKopecks === null) validationErrors.push("Enter a valid commission (for example, 490.00).");
     if (validationErrors.length) {
       setErrors(validationErrors);
       return;
@@ -221,7 +226,7 @@ export function OrdersWorkspace({ ownerId, supabase, onOrdersChange }: { ownerId
             <table className="orders-table">
               <thead><tr>
                 <th>Order / bag model</th><th>Platform</th><th>Delivery</th>
-                <th>Date</th><th>Qty</th><th>Purchase</th><th>Selling</th>
+                <th>Date</th><th>Qty</th><th>Purchase</th><th>Selling</th><th>Commission / bag</th>
                 <th>Status</th><th>Returned</th><th><span className="sr-only">Actions</span></th>
               </tr></thead>
               <tbody>
@@ -232,6 +237,7 @@ export function OrdersWorkspace({ ownerId, supabase, onOrdersChange }: { ownerId
                     <td>{order.orderDate}</td><td>{order.quantity}</td>
                     <td>{formatMoney(order.purchasePriceKopecks)}</td>
                     <td>{formatMoney(order.sellingPriceKopecks)}</td>
+                    <td>{formatMoney(order.commissionKopecks)}</td>
                     <td>
                       <span className={`order-status status-${order.status}`}>{order.status.replace("_", " ")}</span>
                       {getAvailableStatusTransitions(order.status).length > 0 && (
@@ -291,7 +297,7 @@ export function OrdersWorkspace({ ownerId, supabase, onOrdersChange }: { ownerId
         }}>
           <section className="order-modal" role="dialog" aria-modal="true" aria-labelledby="order-modal-title">
             <div className="modal-heading">
-              <div><h2 id="order-modal-title">{editing ? "Edit order" : "Add a new order"}</h2><p>Enter the order details below.</p></div>
+              <div><h2 id="order-modal-title">{editing ? "Edit order" : "Add a new order"}</h2><p>Enter the order details below. Commission is optional; leave it at 0 when there is no fee.</p></div>
               <button type="button" className="modal-close" onClick={closeForm} aria-label="Close dialog">×</button>
             </div>
             <form onSubmit={(event) => void handleSubmit(event)}>
@@ -303,6 +309,7 @@ export function OrdersWorkspace({ ownerId, supabase, onOrdersChange }: { ownerId
                 <label>Quantity<input required type="number" min="1" step="1" value={form.quantity} onChange={(e) => setForm({...form, quantity:e.target.value})} /></label>
                 <label>Purchase price (RUB)<input required inputMode="decimal" value={form.purchasePrice} onChange={(e) => setForm({...form, purchasePrice:e.target.value})} placeholder="0.00" /></label>
                 <label>Selling price (RUB)<input required inputMode="decimal" value={form.sellingPrice} onChange={(e) => setForm({...form, sellingPrice:e.target.value})} placeholder="0.00" /></label>
+                <label>Commission per bag (RUB)<input required inputMode="decimal" value={form.commission} onChange={(e) => setForm({...form, commission:e.target.value})} placeholder="0.00" /></label>
                 <label>Status<input value={(editing?.status ?? "pending").replace("_", " ")} disabled /></label>
                 <label className="form-wide">Notes (optional)<textarea rows={3} maxLength={2000} value={form.notes} onChange={(e) => setForm({...form, notes:e.target.value})} placeholder="Additional details…" /></label>
               </div>
