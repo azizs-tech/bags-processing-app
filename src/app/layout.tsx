@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "BagFlow — Order Management",
+  title: "AureaBagsFlow — Order Management",
   description: "A clear workspace for managing bag orders, deliveries, returns, and profit.",
 };
 
