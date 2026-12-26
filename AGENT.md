@@ -8,6 +8,7 @@ BagFlow is a personal bag-order operations dashboard. It helps the owner track o
 | Area | Status | Key files |
 |---|---|---|
 | Project foundation and dashboard shell | 🟡 | `src/app`, `src/components` |
+| Order schema and typed data access | 🟡 | `supabase/migrations`, `src/lib/orders.ts` |
 | Order persistence and CRUD | ❌ | Planned |
 | Returns and status workflow | ❌ | Planned |
 | Financial reporting | 🟡 | `src/lib/finance.ts` |
@@ -22,8 +23,8 @@ BagFlow is a personal bag-order operations dashboard. It helps the owner track o
 - **CI / packaging:** GitHub Actions and Docker.
 - **Rejected:** Flutter, because the first target is a browser-based dashboard; a separate Python API, because it adds another runtime before there is a concrete need.
 
-### Initial data model direction
-An order will eventually belong to a user and contain platform, delivery company, bag model, order date, quantity, returned quantity, purchase price per bag, selling price per bag, and status. Persist money as integer kopecks (or an equivalent exact decimal), never floating-point totals. Track returns explicitly so partial returns do not corrupt original quantities.
+### Order data model
+Orders belong to an `owner_id` linked to `auth.users`; row-level security scopes every operation to `auth.uid()`. The migration is in `supabase/migrations`. Prices are persisted as PostgreSQL `BIGINT` kopecks and exposed to TypeScript only as safe integers. Each order records platform, delivery company, bag model, order date, quantity, returned quantity, status, notes, and timestamps. Partial returns are represented by `returned_quantity`; the `returned` status is reserved for fully returned orders.
 
 ## 4. Setup and commands
 Requirements: Node.js 20.9+ and npm.
@@ -32,6 +33,7 @@ Requirements: Node.js 20.9+ and npm.
 - Lint: `npm run lint`
 - Typecheck: `npm run typecheck`
 - Tests: `npm test`
+- Local database migration tests: included in `npm test` using embedded PostgreSQL (PGlite); no hosted database is contacted.
 - Production build: `npm run build`
 - Docker build: `docker build -t bagflow .`
 
@@ -68,7 +70,7 @@ Definition of done: lint, typecheck, tests, build, CI, docs, and PR description 
 | ID | Status | Description | Acceptance |
 |---|---|---|---|
 | T-01 | In progress · agent-gpt6 · 2026-12-26 | Bootstrap Next.js project, CI/container setup, documentation, and responsive dashboard shell. | App scaffold and dashboard compile; finance helper tests pass; lint, typecheck, tests, and build pass; PR opened. |
-| T-02 | Planned | Add database schema and local data access for orders, designed for user ownership. | Schema reviewed; money stored exactly; migration tested locally; no hosted migration. |
+| T-02 | In progress · agent-gpt6 · 2026-12-26 | Add a PostgreSQL schema and typed local data access contracts for orders, designed for future user ownership. | Schema reviewed; money stored exactly; migration and owner isolation tested locally; no hosted migration. |
 | T-03 | Planned | Implement order list and create/edit/delete workflows. | Validated CRUD flows with tests; destructive actions require confirmation. |
 | T-04 | Planned | Implement order statuses and partial-return recording. | Partial returns preserve original quantities and reconcile returned units. |
 | T-05 | Planned | Add dashboard and financial summaries. | Completed, returned, and in-transit metrics reconcile against order records. |
