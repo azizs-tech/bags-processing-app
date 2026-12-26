@@ -28,6 +28,11 @@ docker build -t bagflow .
 docker run --rm -p 3000:3000 bagflow
 ```
 
+## Database development
+- The order schema is in `supabase/migrations/` and targets Supabase Postgres.
+- Migration tests use an embedded local PostgreSQL engine as part of `npm test`; they do not connect to a hosted database.
+- Do not apply migrations to a hosted project without explicit owner approval.
+
 ## Project notes
 - The current dashboard is an initial shell; it does not yet save orders.
 - Do not add real credentials to the repository. See `.env.example`.
