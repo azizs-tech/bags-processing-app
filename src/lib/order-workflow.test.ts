@@ -17,6 +17,7 @@ const order: Order = {
   returnedQuantity: 0,
   purchasePriceKopecks: 100_000,
   sellingPriceKopecks: 150_000,
+  commissionKopecks: 0,
   status: "completed",
   notes: "",
   createdAt: "2026-12-26T10:00:00.000Z",
