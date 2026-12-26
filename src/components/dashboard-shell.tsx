@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { OrdersWorkspace } from "./orders-workspace";
 
 type Theme = "light" | "dark";
 
@@ -118,18 +119,7 @@ export function DashboardShell() {
             </article>
           </section>
 
-          <section className="orders-card">
-            <div className="orders-heading">
-              <div><h2>Recent orders</h2><p>Your latest bag orders will appear here.</p></div>
-              <button className="text-button" type="button" disabled>View all <span aria-hidden="true">→</span></button>
-            </div>
-            <div className="empty-state">
-              <div className="empty-illustration" aria-hidden="true"><div className="empty-box">▤</div><span className="spark spark-one">✦</span><span className="spark spark-two">✧</span></div>
-              <h3>Your order list is ready</h3>
-              <p>Once you add your first order, you’ll see its platform, bag model, delivery status, and profit here.</p>
-              <span className="empty-hint">Order management is the next development task.</span>
-            </div>
-          </section>
+          <OrdersWorkspace />
           <footer className="page-footer"><span>BagFlow <span className="footer-dot">·</span> Personal order management</span><span>Built for clarity, one order at a time.</span></footer>
         </div>
       </section>
