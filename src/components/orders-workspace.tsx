@@ -9,9 +9,9 @@ import {
   transitionOrderStatus,
   validateNewOrder,
 } from "@/lib/orders";
-import { createBrowserOrderRepository } from "@/lib/local-order-repository";
+import { createSupabaseOrderRepository } from "@/lib/supabase-order-repository";
+import type { SupabaseClient } from "@supabase/supabase-js";
 
-const LOCAL_OWNER_ID = "local-owner";
 const EMPTY_FORM = {
   platform: "",
   deliveryCompany: "",
@@ -54,7 +54,7 @@ function toForm(order: Order) {
   };
 }
 
-export function OrdersWorkspace({ onOrdersChange }: { onOrdersChange?: (orders: Order[]) => void }) {
+export function OrdersWorkspace({ ownerId, supabase, onOrdersChange }: { ownerId: string; supabase: SupabaseClient; onOrdersChange?: (orders: Order[]) => void }) {
   const [orders, setOrders] = useState<Order[]>([]);
   const [loaded, setLoaded] = useState(false);
   const [editing, setEditing] = useState<Order | null>(null);
@@ -68,16 +68,16 @@ export function OrdersWorkspace({ onOrdersChange }: { onOrdersChange?: (orders: 
 
   const repository = useMemo(() => {
     if (typeof window === "undefined") return null;
-    return createBrowserOrderRepository();
-  }, []);
+    return createSupabaseOrderRepository(supabase);
+  }, [supabase]);
 
   const refresh = useCallback(async () => {
     if (!repository) return;
-    const nextOrders = await repository.list(LOCAL_OWNER_ID);
+    const nextOrders = await repository.list(ownerId);
     setOrders(nextOrders);
     onOrdersChange?.(nextOrders);
     setLoaded(true);
-  }, [repository, onOrdersChange]);
+  }, [repository, ownerId, onOrdersChange]);
 
   useEffect(() => { void refresh(); }, [refresh]);
 
@@ -110,7 +110,7 @@ export function OrdersWorkspace({ onOrdersChange }: { onOrdersChange?: (orders: 
     const purchasePriceKopecks = moneyToKopecks(form.purchasePrice);
     const sellingPriceKopecks = moneyToKopecks(form.sellingPrice);
     const newOrder: NewOrder = {
-      ownerId: LOCAL_OWNER_ID,
+      ownerId,
       platform: form.platform.trim(),
       deliveryCompany: form.deliveryCompany.trim(),
       bagModel: form.bagModel.trim(),
@@ -132,7 +132,7 @@ export function OrdersWorkspace({ onOrdersChange }: { onOrdersChange?: (orders: 
     }
 
     try {
-      if (editing) await repository.update(LOCAL_OWNER_ID, editing.id, newOrder);
+      if (editing) await repository.update(ownerId, editing.id, newOrder);
       else await repository.create(newOrder);
       await refresh();
       closeForm();
@@ -181,7 +181,7 @@ export function OrdersWorkspace({ onOrdersChange }: { onOrdersChange?: (orders: 
   async function handleDelete(order: Order) {
     if (!repository || !window.confirm(`Delete the order for "${order.bagModel}"? This cannot be undone.`)) return;
     try {
-      await repository.delete(LOCAL_OWNER_ID, order.id);
+      await repository.delete(ownerId, order.id);
       await refresh();
       setMessage("Order deleted.");
     } catch {
@@ -194,7 +194,7 @@ export function OrdersWorkspace({ onOrdersChange }: { onOrdersChange?: (orders: 
       <div className="orders-toolbar">
         <div>
           <h2>All orders</h2>
-          <p>Manage your bag orders. Data is currently saved in this browser.</p>
+          <p>Manage your bag orders. Your orders are securely synced to your BagFlow account.</p>
         </div>
         <button className="primary-button active-button" type="button" onClick={openCreate}>
           <span aria-hidden="true">＋</span> Add order
