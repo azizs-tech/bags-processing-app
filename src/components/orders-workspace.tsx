@@ -146,7 +146,7 @@ export function OrdersWorkspace({ ownerId, supabase, onOrdersChange }: { ownerId
     if (!repository) return;
     try {
       const updated = transitionOrderStatus(order, nextStatus);
-      await repository.update(LOCAL_OWNER_ID, order.id, { status: updated.status });
+      await repository.update(ownerId, order.id, { status: updated.status });
       await refresh();
       setMessage(`Order status changed to ${updated.status.replace("_", " ")}.`);
     } catch (error) {
@@ -166,7 +166,7 @@ export function OrdersWorkspace({ ownerId, supabase, onOrdersChange }: { ownerId
     const quantity = Number(returnQuantity);
     try {
       const updated = recordOrderReturn(returning, quantity);
-      await repository.update(LOCAL_OWNER_ID, returning.id, {
+      await repository.update(ownerId, returning.id, {
         returnedQuantity: updated.returnedQuantity,
         status: updated.status,
       });
