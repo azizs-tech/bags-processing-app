@@ -11,6 +11,7 @@ const validOrder: NewOrder = {
   returnedQuantity: 0,
   purchasePriceKopecks: 125_000,
   sellingPriceKopecks: 180_000,
+  commissionKopecks: 0,
   status: "in_transit",
   notes: "",
 };
@@ -29,6 +30,10 @@ describe("validateNewOrder", () => {
       "Quantity must be a positive whole number.",
       "Purchase price must be a non-negative whole number of kopecks.",
     ]));
+  });
+
+  it("rejects a negative commission", () => {
+    expect(validateNewOrder({ ...validOrder, commissionKopecks: -1 })).toContain("Commission must be a non-negative whole number of kopecks.");
   });
 
   it("rejects returned quantities above the original quantity", () => {
