@@ -9,7 +9,7 @@ BagFlow is a personal bag-order operations dashboard. It helps the owner track o
 |---|---|---|
 | Project foundation and dashboard shell | 🟡 | `src/app`, `src/components` |
 | Order schema and typed data access | 🟡 | `supabase/migrations`, `src/lib/orders.ts` |
-| Order persistence and CRUD | ❌ | Planned |
+| Order CRUD MVP (browser-local) | 🟡 | `src/components/orders-workspace.tsx`, `src/lib/local-order-repository.ts` |
 | Returns and status workflow | ❌ | Planned |
 | Financial reporting | 🟡 | `src/lib/finance.ts` |
 | Authentication / multi-user | ❌ | Planned |
@@ -71,7 +71,7 @@ Definition of done: lint, typecheck, tests, build, CI, docs, and PR description 
 |---|---|---|---|
 | T-01 | Done · merged PR #1 · 2026-12-26 | Bootstrap Next.js project, CI/container setup, documentation, and responsive dashboard shell. | App scaffold and dashboard compile; finance helper tests pass; lint, typecheck, tests, and build pass; PR opened. |
 | T-02 | Done · merged PR #2 · 2026-12-26 | Add a PostgreSQL schema and typed local data access contracts for orders, designed for future user ownership. | Schema reviewed; money stored exactly; migration and owner isolation tested locally; no hosted migration. |
-| T-03 | In progress · agent-gpt6 · 2026-12-26 | Implement order list and create/edit/delete workflows. | Validated CRUD flows with tests; destructive actions require confirmation. |
+| T-03 | In progress · agent-gpt6 · 2026-12-26 | Implement order list and create/edit/delete workflows using browser-local persistence until authentication is connected. | Validated CRUD flows with tests; destructive actions require confirmation; local-only limitation documented. |
 | T-04 | Planned | Implement order statuses and partial-return recording. | Partial returns preserve original quantities and reconcile returned units. |
 | T-05 | Planned | Add dashboard and financial summaries. | Completed, returned, and in-transit metrics reconcile against order records. |
 | T-06 | Planned | Add profile, preferences, and light/dark theme persistence. | English and RUB defaults; theme choice persists locally. |
