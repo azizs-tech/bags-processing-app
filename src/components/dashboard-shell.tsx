@@ -78,8 +78,8 @@ export function DashboardShell({ userId, userEmail, supabase, onSignOut }: { use
   return (
     <main className="app-shell">
       <aside className="sidebar">
-        <a className="brand" href="#" aria-label="BagFlow home">
-          <span className="brand-mark">B</span><span>bagflow</span>
+        <a className="brand" href="#" aria-label="AureaBagsFlow home">
+          <span className="brand-mark">B</span><span>AureaBagsFlow</span>
         </a>
         <div className="workspace-label">WORKSPACE</div>
         <nav className="main-nav" aria-label="Main navigation">
@@ -178,7 +178,7 @@ export function DashboardShell({ userId, userEmail, supabase, onSignOut }: { use
           </section>
 
           <OrdersWorkspace ownerId={userId} supabase={supabase} onOrdersChange={setOrders} />
-          <footer className="page-footer"><span>BagFlow <span className="footer-dot">·</span> Personal order management</span><span>Built for clarity, one order at a time.</span></footer>
+          <footer className="page-footer"><span>AureaBagsFlow <span className="footer-dot">·</span> Personal order management</span><span>Built for clarity, one order at a time.</span></footer>
         </div>
       </section>
 
@@ -188,7 +188,7 @@ export function DashboardShell({ userId, userEmail, supabase, onSignOut }: { use
         }}>
           <section className="order-modal settings-modal" role="dialog" aria-modal="true" aria-labelledby="settings-title">
             <div className="modal-heading">
-              <div><h2 id="settings-title">Profile & preferences</h2><p>Personalize your BagFlow workspace on this browser.</p></div>
+              <div><h2 id="settings-title">Profile & preferences</h2><p>Personalize your AureaBagsFlow workspace on this browser.</p></div>
               <button type="button" className="modal-close" onClick={() => setSettingsOpen(false)} aria-label="Close settings">×</button>
             </div>
             <form onSubmit={saveSettings}>
