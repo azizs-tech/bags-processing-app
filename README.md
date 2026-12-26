@@ -33,12 +33,17 @@ docker run --rm -p 3000:3000 bagflow
 - Orders do not sync across browsers or devices. Avoid entering sensitive customer information until authenticated database persistence is connected.
 - The Supabase/PostgreSQL schema is prepared, but no hosted database is connected or migrated.
 
+## Returns and order status
+- Orders move from pending to in transit, then completed; cancellation is available before completion.
+- Returns can be recorded only for completed orders. Partial returns accumulate without changing the original order quantity; the order becomes returned when every unit has been returned.
+- Return quantities are validated as positive whole units and cannot exceed the remaining quantity.
+
 ## Database development
 - The order schema is in `supabase/migrations/` and targets Supabase Postgres.
 - Migration tests use an embedded local PostgreSQL engine as part of `npm test`; they do not connect to a hosted database.
 - Do not apply migrations to a hosted project without explicit owner approval.
 
 ## Project notes
-- The current dashboard is an initial shell; it does not yet save orders.
+- The dashboard includes browser-local order CRUD, guided status transitions, and partial-return recording.
 - Do not add real credentials to the repository. See `.env.example`.
 - Read [AGENT.md](./AGENT.md) for architecture, workflow, backlog, and owner-gated actions.

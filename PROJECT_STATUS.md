@@ -6,16 +6,16 @@
 ## Merged into main
 - **T-01 — PR #1:** Next.js foundation, responsive dashboard shell, theme switch, CI, Docker, and exact kopeck finance helper.
 - **T-02 — PR #2:** PostgreSQL order schema, typed order contracts, validation, row-level security, and local migration tests.
+- **T-03 — PR #3:** Browser-local order list and create/edit/delete workflows with validation and tests.
 
 ## In progress
-- **T-03 — Order CRUD:** Order list, add/edit/delete form, browser-local repository, and tests are being implemented on `feat/T-03-order-crud`.
+- **T-04 — Returns and status workflow:** Guided order status transitions, partial-return recording, domain validation, and tests are implemented on `feat/T-04-returns-status`; awaiting CI and review.
 
 ## Important data limitation
-The T-03 MVP currently stores orders in this browser's local storage. This is suitable for trying the single-user interface, but it does not sync across browsers/devices and is not a substitute for authenticated PostgreSQL persistence. The Supabase schema from T-02 is not connected yet. Do not enter sensitive customer information. Connecting a hosted database requires explicit approval and credentials.
+The MVP currently stores orders in this browser's local storage for a single-user prototype. Orders do not sync across browsers or devices and this is not a substitute for authenticated PostgreSQL persistence. Avoid entering sensitive customer information. The Supabase schema from T-02 is not connected yet. Connecting a hosted database requires explicit approval and credentials.
 
 ## Not started
-- Dedicated partial-return workflow and status transitions.
 - Live dashboard and financial summaries.
 - Profile and account preferences.
 - Authentication and multi-user operation.
-- Deployment preparation.
+- Polish, accessibility, end-to-end coverage, and deployment preparation.

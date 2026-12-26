@@ -3,7 +3,12 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { FormEvent } from "react";
 import type { NewOrder, Order, OrderStatus } from "@/lib/orders";
-import { validateNewOrder } from "@/lib/orders";
+import {
+  getAvailableStatusTransitions,
+  recordOrderReturn,
+  transitionOrderStatus,
+  validateNewOrder,
+} from "@/lib/orders";
 import { createBrowserOrderRepository } from "@/lib/local-order-repository";
 
 const LOCAL_OWNER_ID = "local-owner";
@@ -57,6 +62,9 @@ export function OrdersWorkspace() {
   const [formOpen, setFormOpen] = useState(false);
   const [errors, setErrors] = useState<string[]>([]);
   const [message, setMessage] = useState("");
+  const [returning, setReturning] = useState<Order | null>(null);
+  const [returnQuantity, setReturnQuantity] = useState("1");
+  const [returnErrors, setReturnErrors] = useState<string[]>([]);
 
   const repository = useMemo(() => {
     if (typeof window === "undefined") return null;
@@ -109,7 +117,7 @@ export function OrdersWorkspace() {
       returnedQuantity: editing?.returnedQuantity ?? 0,
       purchasePriceKopecks: purchasePriceKopecks ?? -1,
       sellingPriceKopecks: sellingPriceKopecks ?? -1,
-      status: form.status,
+      status: editing?.status ?? "pending",
       notes: form.notes.trim(),
     };
 
@@ -129,6 +137,42 @@ export function OrdersWorkspace() {
       setMessage(editing ? "Order updated." : "Order added.");
     } catch {
       setErrors(["Could not save this order. Please try again."]);
+    }
+  }
+
+  async function handleStatusChange(order: Order, nextStatus: OrderStatus) {
+    if (!repository) return;
+    try {
+      const updated = transitionOrderStatus(order, nextStatus);
+      await repository.update(LOCAL_OWNER_ID, order.id, { status: updated.status });
+      await refresh();
+      setMessage(`Order status changed to ${updated.status.replace("_", " ")}.`);
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Could not update order status.");
+    }
+  }
+
+  function openReturn(order: Order) {
+    setReturning(order);
+    setReturnQuantity("1");
+    setReturnErrors([]);
+  }
+
+  async function handleReturn(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!repository || !returning) return;
+    const quantity = Number(returnQuantity);
+    try {
+      const updated = recordOrderReturn(returning, quantity);
+      await repository.update(LOCAL_OWNER_ID, returning.id, {
+        returnedQuantity: updated.returnedQuantity,
+        status: updated.status,
+      });
+      await refresh();
+      setReturning(null);
+      setMessage(`${quantity} unit(s) recorded as returned.`);
+    } catch (error) {
+      setReturnErrors([error instanceof Error ? error.message : "Could not record this return."]);
     }
   }
 
@@ -171,7 +215,7 @@ export function OrdersWorkspace() {
               <thead><tr>
                 <th>Order / bag model</th><th>Platform</th><th>Delivery</th>
                 <th>Date</th><th>Qty</th><th>Purchase</th><th>Selling</th>
-                <th>Status</th><th><span className="sr-only">Actions</span></th>
+                <th>Status</th><th>Returned</th><th><span className="sr-only">Actions</span></th>
               </tr></thead>
               <tbody>
                 {orders.map((order) => (
@@ -181,8 +225,25 @@ export function OrdersWorkspace() {
                     <td>{order.orderDate}</td><td>{order.quantity}</td>
                     <td>{formatMoney(order.purchasePriceKopecks)}</td>
                     <td>{formatMoney(order.sellingPriceKopecks)}</td>
-                    <td><span className={`order-status status-${order.status}`}>{order.status.replace("_", " ")}</span></td>
+                    <td>
+                      <span className={`order-status status-${order.status}`}>{order.status.replace("_", " ")}</span>
+                      {getAvailableStatusTransitions(order.status).length > 0 && (
+                        <select className="status-transition" aria-label={`Change status for ${order.bagModel}`}
+                          value="" onChange={(event) => {
+                            if (event.target.value) void handleStatusChange(order, event.target.value as OrderStatus);
+                          }}>
+                          <option value="">Change…</option>
+                          {getAvailableStatusTransitions(order.status).map((status) => (
+                            <option key={status} value={status}>{status.replace("_", " ")}</option>
+                          ))}
+                        </select>
+                      )}
+                    </td>
+                    <td>{order.returnedQuantity} / {order.quantity}</td>
                     <td><div className="row-actions">
+                      {order.status === "completed" && order.returnedQuantity < order.quantity && (
+                        <button type="button" onClick={() => openReturn(order)} aria-label={`Record return for ${order.bagModel}`}>Return</button>
+                      )}
                       <button type="button" onClick={() => openEdit(order)} aria-label={`Edit ${order.bagModel}`}>Edit</button>
                       <button type="button" className="delete-action" onClick={() => void handleDelete(order)} aria-label={`Delete ${order.bagModel}`}>Delete</button>
                     </div></td>
@@ -192,6 +253,30 @@ export function OrdersWorkspace() {
             </table>
           </div>
         )}
+
+      {returning && (
+        <div className="modal-backdrop" role="presentation" onMouseDown={(event) => {
+          if (event.target === event.currentTarget) setReturning(null);
+        }}>
+          <section className="order-modal return-modal" role="dialog" aria-modal="true" aria-labelledby="return-modal-title">
+            <div className="modal-heading">
+              <div><h2 id="return-modal-title">Record a return</h2><p>{returning.bagModel} · {returning.quantity - returning.returnedQuantity} unit(s) remaining</p></div>
+              <button type="button" className="modal-close" onClick={() => setReturning(null)} aria-label="Close dialog">×</button>
+            </div>
+            <form onSubmit={(event) => void handleReturn(event)}>
+              <div className="form-grid">
+                <label className="form-wide">Units returned
+                  <input required type="number" min="1" max={returning.quantity - returning.returnedQuantity}
+                    step="1" value={returnQuantity} onChange={(event) => setReturnQuantity(event.target.value)} />
+                </label>
+              </div>
+              <p className="form-note">The original order quantity stays {returning.quantity}. When all units have been returned, the order status changes automatically to Returned.</p>
+              {returnErrors.length > 0 && <ul className="form-errors" role="alert">{returnErrors.map((error) => <li key={error}>{error}</li>)}</ul>}
+              <div className="modal-actions"><button type="button" className="secondary-button" onClick={() => setReturning(null)}>Cancel</button><button type="submit" className="primary-button active-button">Save return</button></div>
+            </form>
+          </section>
+        </div>
+      )}
 
       {formOpen && (
         <div className="modal-backdrop" role="presentation" onMouseDown={(event) => {
@@ -211,14 +296,10 @@ export function OrdersWorkspace() {
                 <label>Quantity<input required type="number" min="1" step="1" value={form.quantity} onChange={(e) => setForm({...form, quantity:e.target.value})} /></label>
                 <label>Purchase price (RUB)<input required inputMode="decimal" value={form.purchasePrice} onChange={(e) => setForm({...form, purchasePrice:e.target.value})} placeholder="0.00" /></label>
                 <label>Selling price (RUB)<input required inputMode="decimal" value={form.sellingPrice} onChange={(e) => setForm({...form, sellingPrice:e.target.value})} placeholder="0.00" /></label>
-                <label>Status<select value={form.status} onChange={(e) => setForm({...form, status:e.target.value as OrderStatus})}>
-                  <option value="pending">Pending</option><option value="in_transit">In transit</option>
-                  <option value="completed">Completed</option><option value="returned">Returned</option>
-                  <option value="cancelled">Cancelled</option>
-                </select></label>
+                <label>Status<input value={(editing?.status ?? "pending").replace("_", " ")} disabled /></label>
                 <label className="form-wide">Notes (optional)<textarea rows={3} maxLength={2000} value={form.notes} onChange={(e) => setForm({...form, notes:e.target.value})} placeholder="Additional details…" /></label>
               </div>
-              {editing?.returnedQuantity ? <p className="form-note">Returned units already recorded: {editing.returnedQuantity}. Return editing will be available in the returns task.</p> : null}
+              {editing ? <p className="form-note">Use the status control in the order list to move this order forward. Record returns with the Return action; the original quantity cannot be edited below the number already returned.</p> : <p className="form-note">New orders start as pending. You can update their status from the order list.</p>}
               {errors.length > 0 && <ul className="form-errors" role="alert">{errors.map((error) => <li key={error}>{error}</li>)}</ul>}
               <div className="modal-actions"><button type="button" className="secondary-button" onClick={closeForm}>Cancel</button><button type="submit" className="primary-button active-button">{editing ? "Save changes" : "Create order"}</button></div>
             </form>
