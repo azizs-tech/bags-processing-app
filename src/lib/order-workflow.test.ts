@@ -27,7 +27,8 @@ const order: Order = {
 describe("order status workflow", () => {
   it("allows only forward operational transitions", () => {
     expect(getAvailableStatusTransitions("pending")).toEqual(["in_transit", "cancelled"]);
-    expect(getAvailableStatusTransitions("in_transit")).toEqual(["completed", "cancelled"]);
+    expect(getAvailableStatusTransitions("in_transit")).toEqual(["at_pickup_point", "cancelled"]);
+    expect(getAvailableStatusTransitions("at_pickup_point")).toEqual(["completed", "cancelled"]);
     expect(getAvailableStatusTransitions("completed")).toEqual([]);
     expect(getAvailableStatusTransitions("returned")).toEqual([]);
     expect(getAvailableStatusTransitions("cancelled")).toEqual([]);
