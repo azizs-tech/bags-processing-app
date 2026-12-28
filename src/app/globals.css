@@ -137,3 +137,13 @@ h1{margin:0;font-size:clamp(25px,3vw,31px);letter-spacing:-1.2px;font-weight:750
 .service-cost-table .service-description{min-width:220px;max-width:440px;white-space:normal;line-height:1.55;color:var(--muted)}
 .service-cost-table td:nth-child(4){font-weight:700}
 @media(max-width:680px){.service-cost-summary{padding:13px 15px;flex-wrap:wrap}.service-cost-summary span:last-child{margin-left:0}}
+
+/* Completed orders and realized profit */
+.completed-summary{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:15px 20px;border-bottom:1px solid var(--border)}
+.completed-summary>div{display:flex;flex-direction:column;gap:6px}
+.completed-summary span{font-size:10px;color:var(--muted)}
+.completed-summary strong{font-size:20px;letter-spacing:-.4px}
+.completed-orders-table{min-width:920px}
+.completed-orders-table .profit-positive{color:#248c66;font-weight:750}
+.completed-orders-table .profit-negative{color:#c45c5c;font-weight:750}
+@media(max-width:680px){.completed-summary{padding:13px 15px}}
