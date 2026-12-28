@@ -35,7 +35,7 @@ function moneyToKopecks(value: string): number | null {
 
 function formatStatus(status: OrderStatus): string {
   if (status === "at_pickup_point") return "At pickup point";
-  return status.replace("_", " ").replace(/^\\w/, (letter) => letter.toUpperCase());
+  return status.replace("_", " ").replace(/^\w/, (letter) => letter.toUpperCase());
 }
 
 function formatMoney(kopecks: number): string {
@@ -163,7 +163,7 @@ export function OrdersWorkspace({ ownerId, supabase, onOrdersChange }: { ownerId
       const updated = transitionOrderStatus(order, nextStatus);
       await repository.update(ownerId, order.id, { status: updated.status });
       await refresh();
-      setMessage(`Order status changed to ${updated.status.replace("_", " ")}.`);
+      setMessage(`Order status changed to ${formatStatus(updated.status)}.`);
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Could not update order status.");
     }
@@ -315,7 +315,7 @@ export function OrdersWorkspace({ ownerId, supabase, onOrdersChange }: { ownerId
                 <label>Purchase price (RUB)<input required inputMode="decimal" value={form.purchasePrice} onChange={(e) => setForm({...form, purchasePrice:e.target.value})} placeholder="0.00" /></label>
                 <label>Selling price (RUB)<input required inputMode="decimal" value={form.sellingPrice} onChange={(e) => setForm({...form, sellingPrice:e.target.value})} placeholder="0.00" /></label>
                 <label>Commission per bag (RUB)<input inputMode="decimal" value={form.commission} onChange={(e) => setForm({...form, commission:e.target.value})} placeholder="0.00" /></label>
-                <label>Status<input value={(editing?.status ?? "pending").replace("_", " ")} disabled /></label>
+                <label>Status<input value={formatStatus(editing?.status ?? "pending")} disabled /></label>
                 <label className="form-wide">Notes (optional)<textarea rows={3} maxLength={2000} value={form.notes} onChange={(e) => setForm({...form, notes:e.target.value})} placeholder="Additional details…" /></label>
               </div>
               {editing ? <p className="form-note">Use the status control in the order list to move this order forward. Record returns with the Return action; the original quantity cannot be edited below the number already returned.</p> : <p className="form-note">New orders start as pending. You can update their status from the order list.</p>}
