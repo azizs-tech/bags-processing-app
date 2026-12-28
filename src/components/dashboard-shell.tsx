@@ -200,7 +200,7 @@ export function DashboardShell({ userId, userEmail, supabase, onSignOut }: { use
                         <td>{order.orderDate}</td>
                         <td>{order.returnedQuantity}</td>
                         <td>{order.quantity}</td>
-                        <td><span className={`order-status status-${order.status}`}>{order.status.replace("_", " ")}</span></td>
+                        <td><span className={`order-status status-${order.status}`}>{order.status === "at_pickup_point" ? "At pickup point" : order.status.replace("_", " ")}</span></td>
                       </tr>
                     ))}
                   </tbody>
