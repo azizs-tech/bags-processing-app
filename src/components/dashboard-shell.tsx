@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { OrdersWorkspace } from "./orders-workspace";
+import { ServiceCostsWorkspace } from "./service-costs-workspace";
 import type { Order } from "@/lib/orders";
 import { calculateDashboardSummary } from "@/lib/finance";
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -14,6 +15,7 @@ const navigation = [
   { label: "Orders", icon: "▤", href: "#orders" },
   { label: "Returns", icon: "↶", href: "#returns" },
   { label: "Analytics", icon: "▥", href: "#analytics" },
+  { label: "Service Costs", icon: "₽", href: "#service-costs" },
 ];
 
 function formatRubles(kopecks: number): string {
@@ -225,6 +227,7 @@ export function DashboardShell({ userId, userEmail, supabase, onSignOut }: { use
               <article className="finance-card"><div className="finance-label">Realized profit</div><div className="finance-value">{formatRubles(summary.realizedProfitKopecks)}</div><p>Profit from completed orders after returns</p></article>
             </div>
           </section>
+          <ServiceCostsWorkspace ownerId={userId} supabase={supabase} />
           <footer className="page-footer"><span>AureaBagsFlow <span className="footer-dot">·</span> Personal order management</span><span>Built for clarity, one order at a time.</span></footer>
         </div>
       </section>
