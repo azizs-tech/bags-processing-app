@@ -33,6 +33,11 @@ function moneyToKopecks(value: string): number | null {
   return Number.isSafeInteger(result) ? result : null;
 }
 
+function formatStatus(status: OrderStatus): string {
+  if (status === "at_pickup_point") return "At pickup point";
+  return status.replace("_", " ").replace(/^\\w/, (letter) => letter.toUpperCase());
+}
+
 function formatMoney(kopecks: number): string {
   return new Intl.NumberFormat("en", {
     style: "currency",
@@ -239,7 +244,7 @@ export function OrdersWorkspace({ ownerId, supabase, onOrdersChange }: { ownerId
                     <td>{formatMoney(order.sellingPriceKopecks)}</td>
                     <td>{formatMoney(order.commissionKopecks)}</td>
                     <td>
-                      <span className={`order-status status-${order.status}`}>{order.status.replace("_", " ")}</span>
+                      <span className={`order-status status-${order.status}`}>{formatStatus(order.status)}</span>
                       {getAvailableStatusTransitions(order.status).length > 0 && (
                         <select className="status-transition" aria-label={`Change status for ${order.bagModel}`}
                           value="" onChange={(event) => {
@@ -247,7 +252,7 @@ export function OrdersWorkspace({ ownerId, supabase, onOrdersChange }: { ownerId
                           }}>
                           <option value="">Change…</option>
                           {getAvailableStatusTransitions(order.status).map((status) => (
-                            <option key={status} value={status}>{status.replace("_", " ")}</option>
+                            <option key={status} value={status}>{formatStatus(status)}</option>
                           ))}
                         </select>
                       )}
