@@ -91,14 +91,14 @@ export function validateNewOrder(order: NewOrder): string[] {
   return errors;
 }
 
-
 /** Status changes are intentionally one-way; a return is recorded separately. */
 export function getAvailableStatusTransitions(status: OrderStatus): OrderStatus[] {
   switch (status) {
     case "pending":
       return ["in_transit", "cancelled"];
     case "in_transit":
-      return ["at_pickup_point", "cancelled"];
+      // Pickup point is an optional intermediate stage; orders can still be completed directly.
+      return ["at_pickup_point", "completed", "cancelled"];
     case "at_pickup_point":
       return ["completed", "cancelled"];
     case "completed":
