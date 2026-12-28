@@ -80,6 +80,7 @@ describe("calculateDashboardSummary", () => {
     const summary = calculateDashboardSummary([
       makeOrder({ id: "pending" }),
       makeOrder({ id: "transit", status: "in_transit" }),
+      makeOrder({ id: "pickup", status: "at_pickup_point" }),
       makeOrder({ id: "completed", status: "completed" }),
       makeOrder({ id: "partial", status: "completed", returnedQuantity: 1 }),
       makeOrder({ id: "returned", status: "returned", returnedQuantity: 3 }),
@@ -87,13 +88,13 @@ describe("calculateDashboardSummary", () => {
     ]);
 
     expect(summary).toEqual({
-      totalOrders: 6,
+      totalOrders: 7,
       completedOrders: 2,
-      inTransitOrders: 1,
+      inTransitOrders: 2,
       returnedOrders: 2,
       pendingOrders: 1,
-      capitalInTransitKopecks: 30_000,
-      expectedProfitInTransitKopecks: 15_000,
+      capitalInTransitKopecks: 60_000,
+      expectedProfitInTransitKopecks: 30_000,
       realizedProfitKopecks: 25_000,
     });
   });
