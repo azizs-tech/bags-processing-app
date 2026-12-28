@@ -5,7 +5,7 @@ import type { FormEvent } from "react";
 import { OrdersWorkspace } from "./orders-workspace";
 import { ServiceCostsWorkspace } from "./service-costs-workspace";
 import type { Order } from "@/lib/orders";
-import { calculateDashboardSummary } from "@/lib/finance";
+import { calculateDashboardSummary, calculateOrderSummary } from "@/lib/finance";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 type Theme = "light" | "dark";
@@ -13,6 +13,7 @@ type Theme = "light" | "dark";
 const navigation = [
   { label: "Overview", icon: "◫", href: "#overview" },
   { label: "Orders", icon: "▤", href: "#orders" },
+  { label: "Completed", icon: "✓", href: "#completed" },
   { label: "Returns", icon: "↶", href: "#returns" },
   { label: "Analytics", icon: "▥", href: "#analytics" },
   { label: "Service Costs", icon: "₽", href: "#service-costs" },
@@ -176,6 +177,57 @@ export function DashboardShell({ userId, userEmail, supabase, onSignOut }: { use
           </section>
 
           <OrdersWorkspace ownerId={userId} supabase={supabase} onOrdersChange={setOrders} />
+          <section className="orders-workspace" id="completed" aria-labelledby="completed-title">
+            <div className="orders-toolbar">
+              <div>
+                <h2 id="completed-title">Completed Orders</h2>
+                <p>Review delivered orders and the profit earned from each one, after commission and returns.</p>
+              </div>
+            </div>
+            {(() => {
+              const completedOrders = orders.filter((order) => order.status === "completed" || order.status === "returned");
+              const totalProfitKopecks = completedOrders.reduce(
+                (total, order) => total + calculateOrderSummary(order).expectedProfitKopecks,
+                0,
+              );
+              return (
+                <>
+                  <div className="completed-summary">
+                    <div><span>Completed orders</span><strong>{completedOrders.length}</strong></div>
+                    <div><span>Total realized profit</span><strong>{formatRubles(totalProfitKopecks)}</strong></div>
+                  </div>
+                  {completedOrders.length === 0 ? (
+                    <div className="orders-empty">
+                      <h3>No completed orders yet</h3>
+                      <p>When you mark an order as completed, it will appear here with its realized profit.</p>
+                    </div>
+                  ) : (
+                    <div className="orders-table-wrap">
+                      <table className="orders-table completed-orders-table">
+                        <thead><tr><th>Bag model</th><th>Platform</th><th>Order date</th><th>Qty sold</th><th>Revenue after commission</th><th>Purchase cost</th><th>Realized profit</th><th>Status</th></tr></thead>
+                        <tbody>{completedOrders.map((order) => {
+                          const result = calculateOrderSummary(order);
+                          const netRevenue = result.expectedRevenueKopecks - result.commissionCostKopecks;
+                          return (
+                            <tr key={order.id}>
+                              <td><strong>{order.bagModel}</strong><span className="table-sub">{order.id.slice(0, 8)}</span></td>
+                              <td>{order.platform}</td>
+                              <td>{order.orderDate}</td>
+                              <td>{result.retainedQuantity} / {order.quantity}</td>
+                              <td>{formatRubles(netRevenue)}</td>
+                              <td>{formatRubles(result.purchaseCostKopecks)}</td>
+                              <td className={result.expectedProfitKopecks >= 0 ? "profit-positive" : "profit-negative"}>{formatRubles(result.expectedProfitKopecks)}</td>
+                              <td><span className={`order-status status-${order.status}`}>{order.status}</span></td>
+                            </tr>
+                          );
+                        })}</tbody>
+                      </table>
+                    </div>
+                  )}
+                </>
+              );
+            })()}
+          </section>
           <section className="orders-workspace" id="returns" aria-labelledby="returns-title">
             <div className="orders-toolbar">
               <div>
