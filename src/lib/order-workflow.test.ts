@@ -25,9 +25,9 @@ const order: Order = {
 };
 
 describe("order status workflow", () => {
-  it("allows only forward operational transitions", () => {
+  it("keeps in-transit and allows either direct completion or the optional pickup-point stage", () => {
     expect(getAvailableStatusTransitions("pending")).toEqual(["in_transit", "cancelled"]);
-    expect(getAvailableStatusTransitions("in_transit")).toEqual(["at_pickup_point", "cancelled"]);
+    expect(getAvailableStatusTransitions("in_transit")).toEqual(["at_pickup_point", "completed", "cancelled"]);
     expect(getAvailableStatusTransitions("at_pickup_point")).toEqual(["completed", "cancelled"]);
     expect(getAvailableStatusTransitions("completed")).toEqual([]);
     expect(getAvailableStatusTransitions("returned")).toEqual([]);
@@ -40,6 +40,11 @@ describe("order status workflow", () => {
     expect(moved.quantity).toBe(5);
     expect(moved.returnedQuantity).toBe(0);
     expect(moved.updatedAt).not.toBe(order.updatedAt);
+  });
+
+  it("allows an in-transit order to be completed without passing through pickup point", () => {
+    const completed = transitionOrderStatus({ ...order, status: "in_transit" }, "completed");
+    expect(completed.status).toBe("completed");
   });
 
   it("rejects skipped or terminal status transitions", () => {
