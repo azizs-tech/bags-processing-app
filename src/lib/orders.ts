@@ -1,6 +1,7 @@
 export const ORDER_STATUSES = [
   "pending",
   "in_transit",
+  "at_pickup_point",
   "completed",
   "returned",
   "cancelled",
@@ -97,6 +98,8 @@ export function getAvailableStatusTransitions(status: OrderStatus): OrderStatus[
     case "pending":
       return ["in_transit", "cancelled"];
     case "in_transit":
+      return ["at_pickup_point", "cancelled"];
+    case "at_pickup_point":
       return ["completed", "cancelled"];
     case "completed":
     case "returned":

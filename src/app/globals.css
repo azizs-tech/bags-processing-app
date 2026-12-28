@@ -126,3 +126,14 @@ h1{margin:0;font-size:clamp(25px,3vw,31px);letter-spacing:-1.2px;font-weight:750
 .sign-out-button{min-height:32px;padding:0 10px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--muted);font-size:10px;font-weight:650;cursor:pointer}
 .sign-out-button:hover{border-color:var(--accent);color:var(--accent)}
 @media(max-width:680px){.auth-card{padding:23px}.sign-out-button{padding:0 7px;font-size:9px}}
+
+
+/* T-09 service costs and pickup point status */
+.status-at_pickup_point{background:#edf2ff;color:#526fc0}
+.service-cost-summary{display:flex;align-items:center;gap:12px;padding:14px 21px;border-bottom:1px solid var(--border);color:var(--muted);font-size:10px}
+.service-cost-summary strong{color:var(--text);font-size:19px;letter-spacing:-.4px}
+.service-cost-summary span:last-child{margin-left:auto}
+.service-cost-table{min-width:760px}
+.service-cost-table .service-description{min-width:220px;max-width:440px;white-space:normal;line-height:1.55;color:var(--muted)}
+.service-cost-table td:nth-child(4){font-weight:700}
+@media(max-width:680px){.service-cost-summary{padding:13px 15px;flex-wrap:wrap}.service-cost-summary span:last-child{margin-left:0}}

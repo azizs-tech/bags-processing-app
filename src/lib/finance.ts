@@ -95,7 +95,7 @@ export function calculateDashboardSummary(orders: readonly Order[]): DashboardSu
 
     if (order.status === "pending") summary.pendingOrders += 1;
     if (order.status === "completed") summary.completedOrders += 1;
-    if (order.status === "in_transit") {
+    if (order.status === "in_transit" || order.status === "at_pickup_point") {
       summary.inTransitOrders += 1;
       summary.capitalInTransitKopecks += totals.purchaseCostKopecks;
       summary.expectedProfitInTransitKopecks += totals.expectedProfitKopecks;

@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { OrdersWorkspace } from "./orders-workspace";
+import { ServiceCostsWorkspace } from "./service-costs-workspace";
 import type { Order } from "@/lib/orders";
 import { calculateDashboardSummary } from "@/lib/finance";
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -14,6 +15,7 @@ const navigation = [
   { label: "Orders", icon: "▤", href: "#orders" },
   { label: "Returns", icon: "↶", href: "#returns" },
   { label: "Analytics", icon: "▥", href: "#analytics" },
+  { label: "Service Costs", icon: "₽", href: "#service-costs" },
 ];
 
 function formatRubles(kopecks: number): string {
@@ -132,7 +134,7 @@ export function DashboardShell({ userId, userEmail, supabase, onSignOut }: { use
             {[
               { label: "Total orders", value: summary.totalOrders, note: "All recorded orders", icon: "▤" },
               { label: "Completed", value: summary.completedOrders, note: "Delivered, excluding full returns", icon: "✓" },
-              { label: "In transit", value: summary.inTransitOrders, note: "Currently on the way", icon: "↗" },
+              { label: "In transit", value: summary.inTransitOrders, note: "On the way or waiting at pickup point", icon: "↗" },
               { label: "Returned", value: summary.returnedOrders, note: "Orders with partial or full returns", icon: "↶" },
             ].map((metric, index) => (
               <article className="metric-card" key={metric.label}>
@@ -198,7 +200,7 @@ export function DashboardShell({ userId, userEmail, supabase, onSignOut }: { use
                         <td>{order.orderDate}</td>
                         <td>{order.returnedQuantity}</td>
                         <td>{order.quantity}</td>
-                        <td><span className={`order-status status-${order.status}`}>{order.status.replace("_", " ")}</span></td>
+                        <td><span className={`order-status status-${order.status}`}>{order.status === "at_pickup_point" ? "At pickup point" : order.status.replace("_", " ")}</span></td>
                       </tr>
                     ))}
                   </tbody>
@@ -216,7 +218,7 @@ export function DashboardShell({ userId, userEmail, supabase, onSignOut }: { use
             <div className="metric-grid" aria-label="Order analytics">
               <article className="metric-card"><div className="metric-label">Total orders</div><div className="metric-value">{summary.totalOrders}</div><div className="metric-note">All recorded orders</div></article>
               <article className="metric-card"><div className="metric-label">Pending</div><div className="metric-value">{summary.pendingOrders}</div><div className="metric-note">Awaiting dispatch</div></article>
-              <article className="metric-card"><div className="metric-label">In transit</div><div className="metric-value">{summary.inTransitOrders}</div><div className="metric-note">Currently being delivered</div></article>
+              <article className="metric-card"><div className="metric-label">In transit</div><div className="metric-value">{summary.inTransitOrders}</div><div className="metric-note">On the way or waiting at pickup point</div></article>
               <article className="metric-card"><div className="metric-label">Returns</div><div className="metric-value">{summary.returnedOrders}</div><div className="metric-note">Orders with returned units</div></article>
             </div>
             <div className="finance-grid">
@@ -225,6 +227,7 @@ export function DashboardShell({ userId, userEmail, supabase, onSignOut }: { use
               <article className="finance-card"><div className="finance-label">Realized profit</div><div className="finance-value">{formatRubles(summary.realizedProfitKopecks)}</div><p>Profit from completed orders after returns</p></article>
             </div>
           </section>
+          <ServiceCostsWorkspace ownerId={userId} supabase={supabase} />
           <footer className="page-footer"><span>AureaBagsFlow <span className="footer-dot">·</span> Personal order management</span><span>Built for clarity, one order at a time.</span></footer>
         </div>
       </section>

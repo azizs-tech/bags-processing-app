@@ -7,6 +7,10 @@ const migration = readFileSync(
   resolve(process.cwd(), "supabase/migrations/20261226000100_create_orders.sql"),
   "utf8",
 );
+const serviceMigration = readFileSync(
+  resolve(process.cwd(), "supabase/migrations/20261228000100_add_service_costs_and_pickup_status.sql"),
+  "utf8",
+);
 const ownerA = "11111111-1111-4111-8111-111111111111";
 const ownerB = "22222222-2222-4222-8222-222222222222";
 
@@ -27,6 +31,7 @@ describe("orders database migration", () => {
       grant execute on function auth.uid() to authenticated;
     `);
     await db.exec(migration);
+    await db.exec(serviceMigration);
   });
 
   afterEach(async () => {
@@ -52,6 +57,25 @@ describe("orders database migration", () => {
        values ($1, 'Market', 'Delivery', 'Classic', '2026-12-26', 0, 100, 150)`,
       [ownerA],
     )).rejects.toThrow();
+  });
+
+  it("adds the pickup point order status and a private service costs table", async () => {
+    await db.query(
+      `insert into public.orders
+       (owner_id, platform, delivery_company, bag_model, order_date, quantity,
+        purchase_price_kopecks, selling_price_kopecks, status)
+       values ($1, 'Market', 'Courier', 'Classic', '2026-12-26', 1, 100, 150, 'at_pickup_point')`,
+      [ownerA],
+    );
+    const table = await db.query<{ table_name: string }>(
+      `select table_name from information_schema.tables
+       where table_schema = 'public' and table_name = 'service_costs'`,
+    );
+    expect(table.rows).toEqual([{ table_name: "service_costs" }]);
+    const policies = await db.query<{ policyname: string }>(
+      `select policyname from pg_policies where schemaname = 'public' and tablename = 'service_costs'`,
+    );
+    expect(policies.rows).toHaveLength(4);
   });
 
   it("isolates rows by authenticated owner", async () => {
