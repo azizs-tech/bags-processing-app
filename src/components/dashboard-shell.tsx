@@ -134,7 +134,7 @@ export function DashboardShell({ userId, userEmail, supabase, onSignOut }: { use
             {[
               { label: "Total orders", value: summary.totalOrders, note: "All recorded orders", icon: "▤" },
               { label: "Completed", value: summary.completedOrders, note: "Delivered, excluding full returns", icon: "✓" },
-              { label: "In transit", value: summary.inTransitOrders, note: "Currently on the way", icon: "↗" },
+              { label: "In transit", value: summary.inTransitOrders, note: "On the way or waiting at pickup point", icon: "↗" },
               { label: "Returned", value: summary.returnedOrders, note: "Orders with partial or full returns", icon: "↶" },
             ].map((metric, index) => (
               <article className="metric-card" key={metric.label}>
@@ -218,7 +218,7 @@ export function DashboardShell({ userId, userEmail, supabase, onSignOut }: { use
             <div className="metric-grid" aria-label="Order analytics">
               <article className="metric-card"><div className="metric-label">Total orders</div><div className="metric-value">{summary.totalOrders}</div><div className="metric-note">All recorded orders</div></article>
               <article className="metric-card"><div className="metric-label">Pending</div><div className="metric-value">{summary.pendingOrders}</div><div className="metric-note">Awaiting dispatch</div></article>
-              <article className="metric-card"><div className="metric-label">In transit</div><div className="metric-value">{summary.inTransitOrders}</div><div className="metric-note">Currently being delivered</div></article>
+              <article className="metric-card"><div className="metric-label">In transit</div><div className="metric-value">{summary.inTransitOrders}</div><div className="metric-note">On the way or waiting at pickup point</div></article>
               <article className="metric-card"><div className="metric-label">Returns</div><div className="metric-value">{summary.returnedOrders}</div><div className="metric-note">Orders with returned units</div></article>
             </div>
             <div className="finance-grid">
