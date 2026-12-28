@@ -202,7 +202,7 @@ export function DashboardShell({ userId, userEmail, supabase, onSignOut }: { use
                   ) : (
                     <div className="orders-table-wrap">
                       <table className="orders-table completed-orders-table">
-                        <thead><tr><th>Bag model</th><th>Platform</th><th>Completed order</th><th>Qty sold</th><th>Revenue after commission</th><th>Purchase cost</th><th>Realized profit</th><th>Status</th></tr></thead>
+                        <thead><tr><th>Bag model</th><th>Platform</th><th>Order date</th><th>Qty sold</th><th>Revenue after commission</th><th>Purchase cost</th><th>Realized profit</th><th>Status</th></tr></thead>
                         <tbody>{completedOrders.map((order) => {
                           const result = calculateOrderSummary(order);
                           const netRevenue = result.expectedRevenueKopecks - result.commissionCostKopecks;
