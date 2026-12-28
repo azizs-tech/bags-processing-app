@@ -133,7 +133,7 @@ export function OrdersWorkspace({ ownerId, supabase, onOrdersChange }: { ownerId
       purchasePriceKopecks: purchasePriceKopecks ?? -1,
       sellingPriceKopecks: sellingPriceKopecks ?? -1,
       commissionKopecks: commissionKopecks ?? -1,
-      status: editing?.status ?? "pending",
+      status: editing ? editing.status : form.status,
       notes: form.notes.trim(),
     };
 
@@ -315,10 +315,20 @@ export function OrdersWorkspace({ ownerId, supabase, onOrdersChange }: { ownerId
                 <label>Purchase price (RUB)<input required inputMode="decimal" value={form.purchasePrice} onChange={(e) => setForm({...form, purchasePrice:e.target.value})} placeholder="0.00" /></label>
                 <label>Selling price (RUB)<input required inputMode="decimal" value={form.sellingPrice} onChange={(e) => setForm({...form, sellingPrice:e.target.value})} placeholder="0.00" /></label>
                 <label>Commission per bag (RUB)<input inputMode="decimal" value={form.commission} onChange={(e) => setForm({...form, commission:e.target.value})} placeholder="0.00" /></label>
-                <label>Status<input value={formatStatus(editing?.status ?? "pending")} disabled /></label>
+                <label>Status
+                  {editing ? (
+                    <input value={formatStatus(editing.status)} disabled />
+                  ) : (
+                    <select required value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value as OrderStatus })}>
+                      {(["pending", "in_transit", "at_pickup_point", "completed"] as const).map((status) => (
+                        <option key={status} value={status}>{formatStatus(status)}</option>
+                      ))}
+                    </select>
+                  )}
+                </label>
                 <label className="form-wide">Notes (optional)<textarea rows={3} maxLength={2000} value={form.notes} onChange={(e) => setForm({...form, notes:e.target.value})} placeholder="Additional details…" /></label>
               </div>
-              {editing ? <p className="form-note">Use the status control in the order list to move this order forward. Record returns with the Return action; the original quantity cannot be edited below the number already returned.</p> : <p className="form-note">New orders start as pending. You can update their status from the order list.</p>}
+              {editing ? <p className="form-note">Use the status control in the order list to move this order forward. Record returns with the Return action; the original quantity cannot be edited below the number already returned.</p> : <p className="form-note">Choose the current status for this order. You can continue changing it from the order list according to the order workflow.</p>}
               {errors.length > 0 && <ul className="form-errors" role="alert">{errors.map((error) => <li key={error}>{error}</li>)}</ul>}
               <div className="modal-actions"><button type="button" className="secondary-button" onClick={closeForm}>Cancel</button><button type="submit" className="primary-button active-button">{editing ? "Save changes" : "Create order"}</button></div>
             </form>
