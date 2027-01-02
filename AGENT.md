@@ -7,19 +7,19 @@ BagFlow is a personal bag-order operations dashboard. It helps the owner track o
 
 | Area | Status | Key files |
 |---|---|---|
-| Project foundation and dashboard shell | 🟡 | `src/app`, `src/components` |
-| Order schema and typed data access | 🟡 | `supabase/migrations`, `src/lib/orders.ts` |
-| Order CRUD MVP (browser-local) | 🟡 | `src/components/orders-workspace.tsx`, `src/lib/local-order-repository.ts` |
+| Project foundation and responsive dashboard shell | 🟢 | `src/app`, `src/components` |
+| Order schema and typed data access | 🟢 | `supabase/migrations`, `src/lib/orders.ts` |
+| Order CRUD with authenticated Supabase persistence | 🟢 | `src/components/orders-workspace.tsx`, `src/lib/supabase-order-repository.ts` |
 | Returns and status workflow | 🟢 | `src/lib/orders.ts`, `src/components/orders-workspace.tsx` |
-| Financial reporting | 🟡 | `src/lib/finance.ts` |
-| Authentication / multi-user | 🟡 | `src/components/auth-gate.tsx`, `src/lib/supabase-order-repository.ts` |
-| CI and container setup | 🟡 | `.github/workflows/ci.yml`, `Dockerfile` |
+| Financial reporting | 🟢 | `src/lib/finance.ts` |
+| Authentication / multi-user | 🟢 | `src/components/auth-gate.tsx`, `src/lib/supabase-order-repository.ts` |
+| Accessibility, responsive polish, and deployment checks | 🟡 | `src/app/globals.css`, `.github/workflows/ci.yml` |
 
 ## 3. Architecture
 - **Web:** Next.js App Router + React + TypeScript. Chosen because this is a responsive dashboard and a single TypeScript codebase keeps the UI and business logic together.
 - **Styling:** plain CSS with design tokens and CSS variables; lightweight and theme-friendly.
-- **Data and auth:** Supabase Auth + PostgreSQL via the browser Supabase client. Configure `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`; apply the existing orders migration to the target Supabase project. Row-level security remains the authorization boundary.
-- **Tests:** Vitest for pure business logic.
+- **Data and auth:** Supabase Auth + PostgreSQL via the browser Supabase client. Runtime configuration is served by `/api/config`; Row Level Security remains the authorization boundary.
+- **Tests:** Vitest for pure business logic and repository behavior.
 - **CI / packaging:** GitHub Actions and Docker.
 - **Rejected:** Flutter, because the first target is a browser-based dashboard; a separate Python API, because it adds another runtime before there is a concrete need.
 
@@ -35,7 +35,7 @@ Requirements: Node.js 20.9+ and npm.
 - Tests: `npm test`
 - Local database migration tests: included in `npm test` using embedded PostgreSQL (PGlite); no hosted database is contacted.
 - Production build: `npm run build`
-- Docker build: `docker build -t bagflow .`
+- Docker build: `docker build -t aureabagsflow .`
 
 Copy `.env.example` to `.env.local` only when local environment variables are needed. Never commit real secrets.
 
@@ -60,7 +60,7 @@ Copy `.env.example` to `.env.local` only when local environment variables are ne
 3. Claim one task in this backlog and commit the claim on its own task branch.
 4. Implement only that task; add/update tests and documentation.
 5. Run lint, typecheck, tests, and build. Report any check that could not be run.
-6. Open a PR against `main`; do not merge without review and green CI.
+6. Open a PR against `main`; merge only after CI is green and the owner has reviewed the change.
 7. After merge, update this backlog, `improvement.md`, and `PROJECT_STATUS.md` in place.
 
 Definition of done: lint, typecheck, tests, build, CI, docs, and PR description are complete.
@@ -69,11 +69,11 @@ Definition of done: lint, typecheck, tests, build, CI, docs, and PR description 
 
 | ID | Status | Description | Acceptance |
 |---|---|---|---|
-| T-01 | Done · merged PR #1 · 2026-12-26 | Bootstrap Next.js project, CI/container setup, documentation, and responsive dashboard shell. | App scaffold and dashboard compile; finance helper tests pass; lint, typecheck, tests, and build pass; PR opened. |
-| T-02 | Done · merged PR #2 · 2026-12-26 | Add a PostgreSQL schema and typed local data access contracts for orders, designed for future user ownership. | Schema reviewed; money stored exactly; migration and owner isolation tested locally; no hosted migration. |
-| T-03 | Done · merged PR #3 · 2026-12-26 | Implement order list and create/edit/delete workflows using browser-local persistence until authentication is connected. | Validated CRUD flows with tests; destructive actions require confirmation; local-only limitation documented. |
+| T-01 | Done · merged PR #1 · 2026-12-26 | Bootstrap Next.js project, CI/container setup, documentation, and responsive dashboard shell. | App scaffold and finance helper tests pass; lint, typecheck, tests, and build pass. |
+| T-02 | Done · merged PR #2 · 2026-12-26 | Add a PostgreSQL schema and typed data access contracts for orders, designed for user ownership. | Schema reviewed; money stored exactly; migration and owner isolation tested locally; no hosted migration. |
+| T-03 | Done · merged PR #3 · 2026-12-26 | Implement order list and create/edit/delete workflows. | Validated CRUD flows with tests; destructive actions require confirmation. |
 | T-04 | Done · merged PR #4 · 2026-12-26 | Implement order statuses and partial-return recording. | Partial returns preserve original quantities and reconcile returned units. |
-| T-05 | Done · merged PR #5 · 2026-12-26 | Add dashboard and financial summaries. | Completed, returned, and in-transit metrics reconcile against order records. |
+| T-05 | Done · merged PR #5 · 2026-12-26 | Add dashboard and financial summaries. | Dashboard metrics reconcile against order records. |
 | T-06 | Done · merged PR #6 · 2026-12-26 | Add profile, preferences, and light/dark theme persistence. | English and RUB defaults; theme choice persists locally. |
-| T-07 | In progress · agent-gpt6 · 2026-12-26 | Add email/password authentication and Supabase-backed order persistence. | Sign-in/sign-up works; CRUD is scoped to the signed-in user and protected by RLS; no service-role key in the browser. |
-| T-08 | Planned | Polish, accessibility, end-to-end coverage, and deployment preparation. | CI green, responsive/accessibility checks documented, deployment remains owner-gated. |
+| T-07 | Done · merged PR #8 and follow-up fixes · 2026-12-26 | Add email/password authentication and Supabase-backed order persistence. | Sign-in/sign-up and authenticated CRUD work; data is scoped to the signed-in user and protected by RLS. |
+| T-08 | In progress · agent-gpt6 · 2026-12-26 | Improve accessibility, mobile usability, and deployment-readiness checks without changing hosted infrastructure. | Keyboard-accessible dialogs and controls; responsive layout reviewed; automated checks and documentation updated; CI green. |

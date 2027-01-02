@@ -1,0 +1,121 @@
+/* T-08 accessibility and small-screen usability */
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.orders-table-wrap {
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.status-transition,
+.row-actions button,
+.modal-close,
+.secondary-button,
+.sign-out-button,
+.theme-button {
+  min-height: 36px;
+}
+
+@media (max-width: 680px) {
+  .orders-toolbar {
+    flex-wrap: wrap;
+    align-items: flex-start;
+  }
+
+  .orders-toolbar > button {
+    min-height: 44px;
+  }
+
+  .row-actions {
+    gap: 10px;
+  }
+
+  .row-actions button {
+    min-height: 40px;
+    padding: 7px 4px;
+  }
+
+  .status-transition {
+    min-height: 40px;
+  }
+
+  .topbar {
+    padding-left: max(12px, env(safe-area-inset-left));
+    padding-right: max(12px, env(safe-area-inset-right));
+  }
+
+  .content {
+    padding-left: max(14px, env(safe-area-inset-left));
+    padding-right: max(14px, env(safe-area-inset-right));
+  }
+
+  .modal-backdrop {
+    align-items: flex-start;
+    padding-top: max(12px, env(safe-area-inset-top));
+    padding-bottom: max(12px, env(safe-area-inset-bottom));
+  }
+
+  .order-modal {
+    max-height: calc(100dvh - 24px);
+  }
+}
+
+@media (max-width: 420px) {
+  .breadcrumbs {
+    gap: 6px;
+  }
+
+  .currency-pill {
+    max-width: 112px;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .topbar-actions {
+    gap: 7px;
+  }
+
+  .topbar-actions .sign-out-button {
+    min-height: 36px;
+    padding-inline: 7px;
+  }
+
+  .orders-toolbar > button {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .modal-actions {
+    flex-wrap: wrap;
+  }
+
+  .modal-actions > button {
+    min-height: 42px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media (forced-colors: active) {
+  :where(a, button, input, select, textarea, [tabindex]):focus-visible {
+    outline: 2px solid Highlight;
+  }
+
+  .order-status,
+  .metric-icon,
+  .finance-icon {
+    border: 1px solid CanvasText;
+  }
+}
